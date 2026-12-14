@@ -1633,7 +1633,37 @@ function apply(a){
   }
   return '';
 }
-
+(function(){
+  var voice=false;
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button'):null;
+    if(b&&(b.textContent||'').indexOf('बोलो')>-1)voice=true;
+  },true);
+  document.addEventListener('input',function(e){if(e.isTrusted)voice=false;},true);
+  function say(t){
+    try{
+      if(!window.speechSynthesis)return;
+      speechSynthesis.cancel();
+      var c=String(t).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/\s+/g,' ').trim();
+      if(!c)return;
+      var u=new SpeechSynthesisUtterance(c);
+      u.lang='hi-IN';
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  var baseAsk=ask;
+  ask=function(text,cb,audio){
+    var v=voice||!!audio;
+    var rule='सख़्त नियम: इस ऐप के असिस्टेंट का नाम OMIKA (ओमिका) है। अगर यूज़र की बात में ओमिका, ओमीका, Omika या OMIKA नाम नहीं है, तो कोई काम मत करो और सिर्फ़ यही JSON दो: {"actions":[],"reply":""}. अगर नाम है, तो काम पूरा करके actions में डालो और reply में छोटा हिंदी जवाब दो कि क्या हो गया, जैसे: हो गया, 2 गिलास पानी जोड़ दिया। अगर यूज़र पूछे कि क्या तुम ये कर दोगे, तो reply में लिखो: हाँ कर दूँगा, और actions में काम भी कर दो। यूज़र की बात: ';
+    baseAsk(rule+(text||''),function(msg){
+      msg=String(msg||'').trim();
+      if(!msg||msg.indexOf('कुछ समझ नहीं आया')>-1)msg='ओमिका बोलकर कमांड दो।';
+      cb(msg);
+      if(v&&msg.indexOf('Gemini error')!==0)say(msg);
+      voice=false;
+    },audio);
+  };
+})();
 function ask(text,cb,audio){
   var key=g(KEY,''),model=g(MOD,'gemini-3.8-flash');
   if(!key){cb('पहले ऊपर API key डालकर Save दबाओ।');return;}
