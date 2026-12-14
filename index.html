@@ -1589,3 +1589,109 @@ window.travelUI=function(box){
 };
 })();
         </script>
+        <script>
+(function(){
+var KEY='mylife_ai_key',MOD='mylife_ai_model';
+function g(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}}
+function s(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function pad(n){return ('0'+n).slice(-2);}
+function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.style.cssText=c;if(x)e.textContent=x;return e;}
+
+function findSub(list,n){n=n.toLowerCase();for(var i=0;i<list.length;i++){if(list[i].name.toLowerCase()===n)return list[i];}
+  for(var j=0;j<list.length;j++){var m=list[j].name.toLowerCase();if(m.indexOf(n)>=0||n.indexOf(m)>=0)return list[j];}return null;}
+
+function apply(a){
+  var today=ds(new Date());
+  if(a.type==='water'){
+    var w=g('mylife_water',{date:'',n:0});if(w.date!==today){w={date:today,n:0};}
+    w.n=Math.max(0,w.n+(parseInt(a.n,10)||0));s('mylife_water',w);return '💧 पानी: '+w.n+' / 8';
+  }
+  if(a.type==='task'){
+    var t=g('mylife_tasks',[]);t.push({text:a.text,done:false,pri:[0,1,2].indexOf(a.pri)>=0?a.pri:1});s('mylife_tasks',t);
+    return '✅ To-Do: '+a.text;
+  }
+  if(a.type==='attendance'){
+    var at=g('mylife_att',[]);var sb=findSub(at,a.subject||'');
+    if(!sb){sb={name:a.subject,a:0,t:0,miss:[],last:''};at.push(sb);}
+    if(a.present){sb.a++;sb.t++;}else{sb.t++;sb.miss.push(today);}
+    sb.last=today+(a.present?'p':'a');s('mylife_att',at);
+    return '📊 '+sb.name+': '+sb.a+'/'+sb.t;
+  }
+  if(a.type==='study'){
+    var st=g('mylife_study',[]);st.push({text:a.text,due:a.due||'',done:false});s('mylife_study',st);
+    return '📚 Study: '+a.text+(a.due?' ('+a.due+')':'');
+  }
+  if(a.type==='reminder'){
+    var r=g('mylife_rem',[]);r.push({text:a.text,time:a.time,fired:''});s('mylife_rem',r);
+    return '⏰ Reminder '+a.time+': '+a.text;
+  }
+  if(a.type==='habit_done'){
+    var hb=g('mylife_habits',[]);var h=findSub(hb.map(function(x){return x;}),a.name||'');
+    if(h&&h.last!==today){h.streak=(h.streak||0)+1;h.last=today;s('mylife_habits',hb);return '🔥 Habit: '+h.name;}
+    return 'Habit नहीं मिली: '+a.name;
+  }
+  return '';
+}
+
+function ask(text,cb,audio){
+  var key=g(KEY,''),model=g(MOD,'gemini-3.8-flash');
+  if(!key){cb('पहले ऊपर API key डालकर Save दबाओ।');return;}
+  var now=new Date();
+  var sys='तुम एक निजी ऐप के असिस्टेंट हो। आज की तारीख '+ds(now)+', दिन '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]+', समय '+pad(now.getHours())+':'+pad(now.getMinutes())+'. '
+   +'यूज़र की बात से काम निकालो। सिर्फ JSON दो: {"actions":[...],"reply":"छोटा हिंदी जवाब"}. actions के प्रकार: '
+   +'{"type":"water","n":गिलास संख्या}, {"type":"task","text":"..","pri":0 ज़रूरी/1 normal/2 हल्का}, '
+   +'{"type":"attendance","subject":"..","present":true या false}, {"type":"study","text":"..","due":"YYYY-MM-DD या खाली"}, '
+   +'{"type":"reminder","text":"..","time":"HH:MM 24 घंटे"}, {"type":"habit_done","name":".."}. '
+   +'अगर यूज़र प्लान माँगे तो कई study actions बनाओ तारीख़ों के साथ। जो समझ न आए उसके लिए actions खाली रखो और reply में बताओ।';
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:(audio?[{inline_data:{mime_type:audio.mime,data:audio.data}},{text:text}]:[{text:text}])}],generationConfig:{responseMimeType:'application/json'}})
+  }).then(function(r){return r.json();}).then(function(j){
+    if(j.error){cb('Gemini error: '+(j.error.message||'')+' (मॉडल का नाम बदलकर देखो)');return;}
+    var t=j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim();
+    var o=JSON.parse(t),out=[];
+    (o.actions||[]).forEach(function(a){var m=apply(a);if(m){out.push(m);}});
+    cb((out.join('\n')+(out.length?'\n\n':'')+(o.reply||'')).trim()||'कुछ समझ नहीं आया।');
+  }).catch(function(e){cb('गड़बड़: '+e.message+' (नेट चालू है?)');});
+}
+
+function open(){
+  var ov=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:300;overflow:auto;padding:22px;font-family:Arial,sans-serif');
+  var back=mk('button','background:#1a2233;color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:16px','← Back');
+  back.onclick=function(){ov.remove();};
+  ov.appendChild(back);
+  ov.appendChild(mk('h1','color:#ff9f43;margin:22px 0 10px','🤖 AI Assistant'));
+  var fcss='width:100%;padding:12px;border-radius:12px;border:0;background:#1a2233;color:#fff;font-size:15px;margin-top:8px';
+  var kI=mk('input',fcss);kI.type='password';kI.placeholder='Gemini API key';kI.value=g(KEY,'');
+  var mI=mk('input',fcss);mI.placeholder='Model';mI.value=g(MOD,'gemini-3.8-flash');
+  var sv=mk('button','margin-top:8px;padding:10px 16px;border:0;border-radius:10px;background:#ff9f43;color:#000;font-weight:700','Key Save');
+  sv.onclick=function(){s(KEY,kI.value.trim());s(MOD,mI.value.trim());out.textContent='Save हो गया ✅';};
+  ov.appendChild(kI);ov.appendChild(mI);ov.appendChild(sv);
+  var ta=mk('textarea',fcss+';height:90px;margin-top:18px');ta.placeholder='बोलो या लिखो: आज 2 गिलास पानी पिया';
+  var mic=mk('button','margin-top:8px;width:100%;padding:16px;border:0;border-radius:14px;background:#ff9f43;color:#000;font-size:18px;font-weight:700','🎤 बोलो');
+  var go=mk('button','margin-top:8px;width:100%;padding:14px;border:0;border-radius:14px;background:#1a2233;color:#fff;font-size:16px','भेजो');
+  var out=mk('pre','white-space:pre-wrap;margin-top:16px;color:#e6e9f0;font-size:15px;font-family:inherit');
+  ov.appendChild(ta);ov.appendChild(mic);ov.appendChild(go);ov.appendChild(out);
+  function send(){var t=ta.value.trim();if(!t)return;out.textContent='सोच रहा हूँ...';ask(t,function(m){out.textContent=m;ta.value='';});}
+  go.onclick=send;
+  mic.onclick=function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){out.textContent='इस ब्राउज़र में आवाज़ नहीं चलती, टाइप करो।';return;}
+    var r=new SR();r.lang='hi-IN';r.interimResults=false;
+    mic.textContent='🎧 सुन रहा हूँ...';
+    r.onresult=function(e){ta.value=e.results[0][0].transcript;mic.textContent='🎤 बोलो';send();};
+    r.onerror=function(e){mic.textContent='🎤 बोलो';out.textContent='Mic error: '+e.error;};
+    r.onend=function(){mic.textContent='🎤 बोलो';};
+    try{r.start();}catch(e){}
+  };
+  document.body.appendChild(ov);
+}
+
+document.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('.card');
+  if(c&&/AI Assistant/.test(c.innerText||'')){e.stopPropagation();e.preventDefault();open();}
+},true);
+})();
+    </script>
