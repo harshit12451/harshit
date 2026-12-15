@@ -1655,7 +1655,7 @@ function apply(a){
   ask=function(text,cb,audio){
     var v=voice||!!audio;
     var rule='सख़्त नियम: इस ऐप के असिस्टेंट का नाम OMIKA (ओमिका) है। अगर यूज़र की बात में ओमिका, ओमीका, Omika या OMIKA नाम नहीं है, तो कोई काम मत करो और सिर्फ़ यही JSON दो: {"actions":[],"reply":""}. अगर नाम है, तो काम पूरा करके actions में डालो और reply में छोटा हिंदी जवाब दो कि क्या हो गया, जैसे: हो गया, 2 गिलास पानी जोड़ दिया। अगर यूज़र पूछे कि क्या तुम ये कर दोगे, तो reply में लिखो: हाँ कर दूँगा, और actions में काम भी कर दो। यूज़र की बात: ';
-    baseAsk(rule+(text||''),function(msg){
+    baseAsk((text||''),function(msg){
       msg=String(msg||'').trim();
       if(!msg||msg.indexOf('कुछ समझ नहीं आया')>-1)msg='ओमिका बोलकर कमांड दो।';
       cb(msg);
