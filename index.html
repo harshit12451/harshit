@@ -1686,7 +1686,59 @@ function ask(text,cb,audio){
     cb((out.join('\n')+(out.length?'\n\n':'')+(o.reply||'')).trim()||'कुछ समझ नहीं आया।');
   }).catch(function(e){cb('गड़बड़: '+e.message+' (नेट चालू है?)');});
 }
-
+(function(){
+  var prevAsk = ask;
+  function norm(t){return String(t||'').normalize('NFD').replace(/\u093c/g,'').toLowerCase();}
+  function has(t,words){for(var i=0;i<words.length;i++){if(t.indexOf(words[i])>-1)return true;}return false;}
+  function savePhoto(blob,name){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name;
+    document.body.appendChild(a);a.click();a.remove();
+  }
+  function snap(facing,cb){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cb('Is browser mein camera support nahi hai.');return;}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false}).then(function(stream){
+      var v=document.createElement('video');
+      v.setAttribute('playsinline','');v.muted=true;v.srcObject=stream;
+      v.onloadeddata=function(){
+        v.play();
+        setTimeout(function(){
+          var c=document.createElement('canvas');
+          c.width=v.videoWidth;c.height=v.videoHeight;
+          c.getContext('2d').drawImage(v,0,0);
+          stream.getTracks().forEach(function(t){t.stop();});
+          c.toBlob(function(b){
+            savePhoto(b,'photo_'+facing+'_'+Date.now()+'.jpg');
+            cb((facing==='user'?'फ्रंट':'बैक')+' कैमरे से फ़ोटो खींचकर सेव कर दी। Downloads में देखो।');
+          },'image/jpeg',0.92);
+        },900);
+      };
+    }).catch(function(){cb('कैमरे की permission नहीं मिली। Chrome में Allow करो और दोबारा बोलो।');});
+  }
+  function locate(cb){
+    if(!navigator.geolocation){cb('Location support नहीं है।');return;}
+    navigator.geolocation.getCurrentPosition(function(p){
+      var la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5);
+      cb('तुम्हारी लोकेशन: '+la+', '+lo+' (https://maps.google.com/?q='+la+','+lo+')');
+    },function(){cb('Location की permission नहीं मिली। Chrome में Allow करो।');},{enableHighAccuracy:true,timeout:15000});
+  }
+  ask=function(text,cb,audio){
+    var t=norm(text);
+    var photo=has(t,['फोटो','photo','pic','selfie','सेल्फी']);
+    var loc=has(t,['लोकेशन','location','gps','जीपीएस']);
+    function out(m){cb(m);try{if(audio&&window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(m.split('(http')[0]);u.lang='hi-IN';speechSynthesis.speak(u);}}catch(e){}}
+    if(photo){
+      var front=has(t,['फ्रंट','front','selfie','सेल्फी','आगे']);
+      var back=has(t,['बैक','back','पीछे','rear']);
+      if(front&&!back){snap('user',out);return;}
+      if(back&&!front){snap('environment',out);return;}
+      out('फ्रंट कैमरे से खींचूँ या बैक कैमरे से? बोलो।');return;
+    }
+    if(loc){locate(out);return;}
+    return prevAsk(text,cb,audio);
+  };
+})();
 function open(){
   var ov=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:300;overflow:auto;padding:22px;font-family:Arial,sans-serif');
   var back=mk('button','background:#1a2233;color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:16px','← Back');
