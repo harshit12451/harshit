@@ -1587,6 +1587,48 @@ window.travelUI=function(box){
   }
   draw();
 };
+window.aiTravelPhoto=function(facing,cb){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cb('Camera support nahi hai.');return;}
+  function withLoc(next){
+    if(!navigator.geolocation){next(null);return;}
+    navigator.geolocation.getCurrentPosition(function(p){
+      next({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy});
+    },function(){next(null);},{enableHighAccuracy:true,timeout:10000});
+  }
+  withLoc(function(loc){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false}).then(function(s){
+      var v=document.createElement('video');
+      v.setAttribute('playsinline','');v.muted=true;v.srcObject=s;
+      v.onloadeddata=function(){
+        v.play();
+        setTimeout(function(){
+          var w=v.videoWidth,h=v.videoHeight,sc=Math.min(1,900/Math.max(w,h));
+          var c=document.createElement('canvas');
+          c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+          c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+          s.getTracks().forEach(function(t){t.stop();});
+          var img=c.toDataURL('image/jpeg',0.75);
+          var when=new Date().toLocaleString();
+          var side=facing==='user'?'फ्रंट':'बैक';
+          function save(place){
+            openDB(function(db){
+              if(!db){cb('❌ Storage error, फ़ोटो सेव नहीं हुई।');return;}
+              var tx=db.transaction('p','readwrite');
+              tx.objectStore('p').put({
+                id:Date.now(),img:img,
+                lat:loc?loc.lat:null,lng:loc?loc.lng:null,lon:loc?loc.lng:null,
+                acc:loc?loc.acc:null,place:place||'',when:when,time:when
+              });
+              tx.oncomplete=function(){cb('✅ '+side+' कैमरे से फ़ोटो Travel में सेव हो गई'+(loc?' (लोकेशन के साथ)।':' (लोकेशन नहीं मिली)।'));};
+              tx.onerror=function(){cb('❌ फ़ोटो सेव नहीं हो पाई।');};
+            });
+          }
+          if(loc){getPlace(loc.lat,loc.lng,function(n){save(n||'');});}else{save('');}
+        },1500);
+      };
+    }).catch(function(){cb('कैमरे की permission नहीं मिली। Chrome में Allow करो और दोबारा बोलो।');});
+  });
+};
 })();
         </script>
         <script>
@@ -1731,8 +1773,8 @@ function ask(text,cb,audio){
     if(photo){
       var front=has(t,['फ्रंट','front','selfie','सेल्फी','आगे']);
       var back=has(t,['बैक','back','पीछे','rear']);
-      if(front&&!back){snap('user',out);return;}
-      if(back&&!front){snap('environment',out);return;}
+      if(front&&!back){window.aiTravelPhoto('user',out);return;}
+      if(back&&!front){window.aiTravelPhoto('environment',out);return;}
       out('फ्रंट कैमरे से खींचूँ या बैक कैमरे से? बोलो।');return;
     }
     if(loc){locate(out);return;}
