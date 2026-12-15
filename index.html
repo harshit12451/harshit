@@ -1663,6 +1663,29 @@ function apply(a){
       voice=false;
     },audio);
   };
+
+function ask(text,cb,audio){
+  var key=g(KEY,''),model=g(MOD,'gemini-3.8-flash');
+  if(!key){cb('पहले ऊपर API key डालकर Save दबाओ।');return;}
+  var now=new Date();
+  var sys='तुम एक निजी ऐप के असिस्टेंट हो। आज की तारीख '+ds(now)+', दिन '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]+', समय '+pad(now.getHours())+':'+pad(now.getMinutes())+'. '
+   +'यूज़र की बात से काम निकालो। सिर्फ JSON दो: {"actions":[...],"reply":"छोटा हिंदी जवाब"}. actions के प्रकार: '
+   +'{"type":"water","n":गिलास संख्या}, {"type":"task","text":"..","pri":0 ज़रूरी/1 normal/2 हल्का}, '
+   +'{"type":"attendance","subject":"..","present":true या false}, {"type":"study","text":"..","due":"YYYY-MM-DD या खाली"}, '
+   +'{"type":"reminder","text":"..","time":"HH:MM 24 घंटे"}, {"type":"habit_done","name":".."}. '
+   +'अगर यूज़र प्लान माँगे तो कई study actions बनाओ तारीख़ों के साथ। जो समझ न आए उसके लिए actions खाली रखो और reply में बताओ।';
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:(audio?[{inline_data:{mime_type:audio.mime,data:audio.data}},{text:text}]:[{text:text}])}],generationConfig:{responseMimeType:'application/json'}})
+  }).then(function(r){return r.json();}).then(function(j){
+    if(j.error){cb('Gemini error: '+(j.error.message||'')+' (मॉडल का नाम बदलकर देखो)');return;}
+    var t=j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim();
+    var o=JSON.parse(t),out=[];
+    (o.actions||[]).forEach(function(a){var m=apply(a);if(m){out.push(m);}});
+    cb((out.join('\n')+(out.length?'\n\n':'')+(o.reply||'')).trim()||'कुछ समझ नहीं आया।');
+  }).catch(function(e){cb('गड़बड़: '+e.message+' (नेट चालू है?)');});
+}
 (function(){
   var prevAsk = ask;
   function norm(t){return String(t||'').normalize('NFD').replace(/\u093c/g,'').toLowerCase();}
@@ -1730,29 +1753,6 @@ function apply(a){
     return prevAsk(text,cb,audio);
   };
 })();
-function ask(text,cb,audio){
-  var key=g(KEY,''),model=g(MOD,'gemini-3.8-flash');
-  if(!key){cb('पहले ऊपर API key डालकर Save दबाओ।');return;}
-  var now=new Date();
-  var sys='तुम एक निजी ऐप के असिस्टेंट हो। आज की तारीख '+ds(now)+', दिन '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]+', समय '+pad(now.getHours())+':'+pad(now.getMinutes())+'. '
-   +'यूज़र की बात से काम निकालो। सिर्फ JSON दो: {"actions":[...],"reply":"छोटा हिंदी जवाब"}. actions के प्रकार: '
-   +'{"type":"water","n":गिलास संख्या}, {"type":"task","text":"..","pri":0 ज़रूरी/1 normal/2 हल्का}, '
-   +'{"type":"attendance","subject":"..","present":true या false}, {"type":"study","text":"..","due":"YYYY-MM-DD या खाली"}, '
-   +'{"type":"reminder","text":"..","time":"HH:MM 24 घंटे"}, {"type":"habit_done","name":".."}. '
-   +'अगर यूज़र प्लान माँगे तो कई study actions बनाओ तारीख़ों के साथ। जो समझ न आए उसके लिए actions खाली रखो और reply में बताओ।';
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-goog-api-key':key},
-    body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:(audio?[{inline_data:{mime_type:audio.mime,data:audio.data}},{text:text}]:[{text:text}])}],generationConfig:{responseMimeType:'application/json'}})
-  }).then(function(r){return r.json();}).then(function(j){
-    if(j.error){cb('Gemini error: '+(j.error.message||'')+' (मॉडल का नाम बदलकर देखो)');return;}
-    var t=j.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim();
-    var o=JSON.parse(t),out=[];
-    (o.actions||[]).forEach(function(a){var m=apply(a);if(m){out.push(m);}});
-    cb((out.join('\n')+(out.length?'\n\n':'')+(o.reply||'')).trim()||'कुछ समझ नहीं आया।');
-  }).catch(function(e){cb('गड़बड़: '+e.message+' (नेट चालू है?)');});
-}
-
 function open(){
   var ov=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:300;overflow:auto;padding:22px;font-family:Arial,sans-serif');
   var back=mk('button','background:#1a2233;color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:16px','← Back');
