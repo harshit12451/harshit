@@ -134,9 +134,9 @@ function when(due){
 
 function banner(text){
   var b=el('div','position:fixed;top:0;left:0;right:0;background:#ff9f43;color:#000;padding:20px;font-size:18px;font-weight:bold;z-index:999;text-align:center','⏰ '+text+'  (tap to dismiss)');
-  b.onclick=function(){b.remove();};
+  b.onclick=function(){if(window.dinzoStop)window.dinzoStop();b.remove();};
   document.body.appendChild(b);
-  if(navigator.vibrate){navigator.vibrate([300,150,300]);}
+  if(window.dinzoRing)window.dinzoRing(b);
 }
 function checkRem(){
   var rem=load('mylife_rem',[]),now=new Date(),ch=false;
@@ -263,6 +263,7 @@ function remUI(p){
   var bar=addBar(b,'What should I remind you about?',[tm]);
   var list=el('div');b.appendChild(list);
   note(b,'Reminders ring only while this app is open in the browser.');
+  if(window.dinzoSoundUI)window.dinzoSoundUI(b);
   function draw(){
     list.innerHTML='';
     rem.slice().sort(byTime).forEach(function(r0){
@@ -1559,5 +1560,59 @@ function ask(){
 }
 document.getElementById('profileBtn').onclick=ask;
 show();if(!get())ask();
+})();
+</script>
+
+<script>
+(function(){
+var ctx=null,beep=null,song=null,url=null,buzz=null;
+function mode(){return localStorage.getItem('dinzo_mode')||'ring';}
+function shake(){if(navigator.vibrate)navigator.vibrate([600,300,600]);}
+function idb(cb){var q=indexedDB.open('dinzo_sound',1);q.onupgradeneeded=function(){q.result.createObjectStore('s');};q.onsuccess=function(){cb(q.result);};}
+function setSong(f){if(url)URL.revokeObjectURL(url);url=f?URL.createObjectURL(f):null;song=f?new Audio(url):null;if(song)song.loop=true;}
+idb(function(d){var r=d.transaction('s').objectStore('s').get('tone');r.onsuccess=function(){if(r.result)setSong(r.result);};});
+function unlock(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();}catch(e){}}
+document.addEventListener('click',unlock,true);
+function tone(){
+  unlock();if(!ctx)return;
+  var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=0.5;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.4);
+}
+function startBeep(){clearInterval(beep);tone();beep=setInterval(tone,900);}
+window.dinzoStop=function(){clearInterval(beep);clearInterval(buzz);if(navigator.vibrate)navigator.vibrate(0);if(song){song.pause();song.currentTime=0;}};
+window.dinzoRing=function(banner){
+  window.dinzoStop();
+  var m=mode();
+  if(m!=='silent'){shake();buzz=setInterval(shake,2000);}
+  if(m==='ring'){if(song){var p=song.play();if(p)p.catch(startBeep);}else{startBeep();}}
+  var link=localStorage.getItem('dinzo_link');
+  if(link){
+    var b=document.createElement('button');b.textContent='▶ Play my song';
+    b.style.cssText='display:block;margin:14px auto 0;padding:14px 22px;border:0;border-radius:12px;background:#000;color:#fff;font-size:17px';
+    b.onclick=function(e){e.stopPropagation();window.dinzoStop();window.open(link,'_blank');banner.remove();};
+    banner.appendChild(b);
+  }
+};
+window.dinzoSoundUI=function(p){
+  var w=document.createElement('div');w.style.cssText='background:#121a2a;padding:14px;border-radius:12px;margin-top:14px';
+  var css='width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#1a2233;color:#fff;font-size:15px';
+  w.innerHTML='<b>🎵 Alarm Tone</b><p style="font-size:13px;color:#8a93a6;margin-top:8px">1. Choose a song saved on your phone</p><input type="file" accept="audio/*"><button>Use default beep</button><p style="font-size:13px;color:#8a93a6;margin-top:14px">2. Or paste a YouTube, Spotify or Instagram link (opens with one tap when the alarm rings)</p><input type="url" placeholder="https://..."><button>Save link</button><button>Test alarm</button><p style="color:#ff9f43;font-size:13px;margin-top:8px"></p>';
+  var f=w.querySelectorAll('input')[0],l=w.querySelectorAll('input')[1],btns=w.querySelectorAll('button'),msg=w.querySelectorAll('p')[2];
+  [f,l].concat([].slice.call(btns)).forEach(function(x){x.style.cssText=css;});
+  l.value=localStorage.getItem('dinzo_link')||'';
+  f.onchange=function(){var file=f.files[0];if(!file)return;setSong(file);idb(function(d){var t=d.transaction('s','readwrite');t.objectStore('s').put(file,'tone');t.oncomplete=function(){msg.textContent='Song saved ✅';};});};
+  btns[0].onclick=function(){window.dinzoStop();setSong(null);idb(function(d){d.transaction('s','readwrite').objectStore('s').delete('tone');});f.value='';msg.textContent='Default beep selected ✅';};
+  btns[1].onclick=function(){var v=l.value.trim();if(v&&v.indexOf('https://')!==0){msg.textContent='Paste a full link starting with https://';return;}localStorage.setItem('dinzo_link',v);msg.textContent='Link saved ✅';};
+  btns[2].onclick=function(){
+    var d=document.createElement('div');d.textContent='⏰ Test alarm (tap to stop)';
+    d.style.cssText='position:fixed;top:0;left:0;right:0;background:#ff9f43;color:#000;padding:20px;font-weight:bold;z-index:999;text-align:center';
+    d.onclick=function(){window.dinzoStop();d.remove();};document.body.appendChild(d);window.dinzoRing(d);
+  };
+  var lab=document.createElement('p');lab.textContent='Alarm mode';lab.style.cssText='font-size:13px;color:#8a93a6;margin-top:14px';
+  var sel=document.createElement('select');sel.style.cssText=css;
+  [['ring','🔔 Sound + Vibrate'],['vibrate','📳 Vibrate only'],['silent','🔕 Silent (message only)']].forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];sel.appendChild(o);});
+  sel.value=mode();sel.onchange=function(){localStorage.setItem('dinzo_mode',sel.value);msg.textContent='Mode saved ✅';};
+  w.insertBefore(sel,btns[2]);w.insertBefore(lab,sel);
+  p.appendChild(w);
+};
 })();
 </script>
