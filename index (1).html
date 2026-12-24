@@ -38,6 +38,8 @@ min-height:120px;
 .card p{font-size:12px;color:#929caf;margin-top:7px}
 footer{text-align:center;color:#778397;margin:35px 0;font-size:12px}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
 </head>
 <body>
 
@@ -1565,9 +1567,9 @@ show();if(!get())ask();
 
 <script>
 (function(){
+localStorage.removeItem('dinzo_link');
 var ctx=null,beep=null,song=null,url=null,buzz=null;
 function mode(){return localStorage.getItem('dinzo_mode')||'ring';}
-function ytId(u){var m=/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/.exec(u||'');return m&&/youtu/.test(u)?m[1]:'';}
 function shake(){if(navigator.vibrate)navigator.vibrate([600,300,600]);}
 function idb(cb){var q=indexedDB.open('dinzo_sound',1);q.onupgradeneeded=function(){q.result.createObjectStore('s');};q.onsuccess=function(){cb(q.result);};}
 function setSong(f){if(url)URL.revokeObjectURL(url);url=f?URL.createObjectURL(f):null;song=f?new Audio(url):null;if(song)song.loop=true;}
@@ -1585,41 +1587,16 @@ window.dinzoRing=function(banner){
   var m=mode();
   if(m!=='silent'){shake();buzz=setInterval(shake,2000);}
   if(m==='ring'){if(song){var p=song.play();if(p)p.catch(startBeep);}else{startBeep();}}
-  var link=localStorage.getItem('dinzo_link');
-  if(!link)return;
-  var id=ytId(link);
-  if(id){
-    if(m!=='ring')return;
-    var fr=document.createElement('iframe');
-    fr.allow='autoplay; encrypted-media';
-    fr.src='https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&loop=1&playlist='+id+'&enablejsapi=1';
-    fr.style.cssText='display:block;width:100%;height:200px;border:0;margin-top:14px';
-    fr.onload=function(){fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),'*');};
-    var heard=function(e){
-      if(!fr.isConnected){window.removeEventListener('message',heard);return;}
-      if(e.source!==fr.contentWindow)return;
-      try{var d=JSON.parse(e.data);if(d.info&&d.info.playerState===1){clearInterval(beep);if(song)song.pause();window.removeEventListener('message',heard);}}catch(x){}
-    };
-    window.addEventListener('message',heard);
-    banner.appendChild(fr);
-    return;
-  }
-  var bt=document.createElement('button');bt.textContent='▶ Open my link';
-  bt.style.cssText='display:block;margin:14px auto 0;padding:14px 22px;border:0;border-radius:12px;background:#000;color:#fff;font-size:17px';
-  bt.onclick=function(e){e.stopPropagation();window.dinzoStop();window.open(link,'_blank');banner.remove();};
-  banner.appendChild(bt);
 };
 window.dinzoSoundUI=function(p){
   var w=document.createElement('div');w.style.cssText='background:#121a2a;padding:14px;border-radius:12px;margin-top:14px';
   var css='width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#1a2233;color:#fff;font-size:15px';
-  w.innerHTML='<b>🎵 Alarm Tone</b><p style="font-size:13px;color:#8a93a6;margin-top:8px">1. Choose a song saved on your phone</p><input type="file" accept="audio/*"><button>Use default beep</button><p style="font-size:13px;color:#8a93a6;margin-top:14px">2. Or paste a YouTube link: its song plays as your alarm (Spotify and Instagram links can only be opened with a button)</p><input type="url" placeholder="https://..."><button>Save link</button><button>Test alarm</button><p style="color:#ff9f43;font-size:13px;margin-top:8px"></p>';
-  var f=w.querySelectorAll('input')[0],l=w.querySelectorAll('input')[1],btns=w.querySelectorAll('button'),msg=w.querySelectorAll('p')[2];
-  [f,l].concat([].slice.call(btns)).forEach(function(x){x.style.cssText=css;});
-  l.value=localStorage.getItem('dinzo_link')||'';
+  w.innerHTML='<b>🎵 Alarm Tone</b><p style="font-size:13px;color:#8a93a6;margin-top:8px">Choose a song or video saved on your phone (its sound plays as your alarm)</p><input type="file" accept="audio/*,video/*"><button>Use default beep</button><button>Test alarm</button><p style="color:#ff9f43;font-size:13px;margin-top:8px"></p>';
+  var f=w.querySelector('input'),btns=w.querySelectorAll('button'),msg=w.querySelectorAll('p')[1];
+  [f].concat([].slice.call(btns)).forEach(function(x){x.style.cssText=css;});
   f.onchange=function(){var file=f.files[0];if(!file)return;setSong(file);idb(function(d){var t=d.transaction('s','readwrite');t.objectStore('s').put(file,'tone');t.oncomplete=function(){msg.textContent='Song saved ✅';};});};
   btns[0].onclick=function(){window.dinzoStop();setSong(null);idb(function(d){d.transaction('s','readwrite').objectStore('s').delete('tone');});f.value='';msg.textContent='Default beep selected ✅';};
-  btns[1].onclick=function(){var v=l.value.trim();if(v&&v.indexOf('https://')!==0){msg.textContent='Paste a full link starting with https://';return;}localStorage.setItem('dinzo_link',v);msg.textContent='Link saved ✅';};
-  btns[2].onclick=function(){
+  btns[1].onclick=function(){
     var d=document.createElement('div');d.textContent='⏰ Test alarm (tap to stop)';
     d.style.cssText='position:fixed;top:0;left:0;right:0;background:#ff9f43;color:#000;padding:20px;font-weight:bold;z-index:999;text-align:center';
     d.onclick=function(){window.dinzoStop();d.remove();};document.body.appendChild(d);window.dinzoRing(d);
@@ -1628,13 +1605,99 @@ window.dinzoSoundUI=function(p){
   var sel=document.createElement('select');sel.style.cssText=css;
   [['ring','🔔 Sound + Vibrate'],['vibrate','📳 Vibrate only'],['silent','🔕 Silent (message only)']].forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];sel.appendChild(o);});
   sel.value=mode();sel.onchange=function(){localStorage.setItem('dinzo_mode',sel.value);msg.textContent='Mode saved ✅';};
-  w.insertBefore(sel,btns[2]);w.insertBefore(lab,sel);
-  var rm=document.createElement('button');rm.style.cssText=css+';color:#ff6b6b';
-  function showLink(){var v=localStorage.getItem('dinzo_link');rm.textContent='✕ Remove link: '+(v||'').replace('https://','').slice(0,28);rm.style.display=v?'block':'none';}
-  rm.onclick=function(){localStorage.removeItem('dinzo_link');l.value='';showLink();msg.textContent='Link removed ✅';};
-  btns[1].addEventListener('click',showLink);
-  w.insertBefore(rm,btns[1].nextSibling);showLink();
+  w.insertBefore(sel,btns[1]);w.insertBefore(lab,sel);
   p.appendChild(w);
 };
+})();
+</script>
+
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+
+<script>
+(function(){
+function g(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function s(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+var st=document.createElement('style');
+st.textContent='html.light{filter:invert(1) hue-rotate(180deg);background:#080b12}html.light img{filter:invert(1) hue-rotate(180deg)}';
+document.head.appendChild(st);
+var pb=document.getElementById('profileBtn');
+function apply(){
+  document.documentElement.classList.toggle('light',g('dinzo_theme')==='light');
+  var p=g('dinzo_photo');
+  if(p){pb.style.padding='0';pb.innerHTML='<img alt="" style="width:48px;height:48px;border-radius:50%;display:block">';pb.firstChild.src=p;}
+  else{pb.style.padding='12px';pb.textContent='👤';}
+  document.getElementById('greet').textContent='Hello'+(g('dinzo_owner')?', '+g('dinzo_owner'):'')+' 👋';
+}
+function open(){
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:#080b12;color:#fff;z-index:600;overflow:auto;padding:24px';
+  var c='width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#1a2233;color:#fff;font-size:16px';
+  o.innerHTML='<button>← Back</button><h1 style="color:#ff9d42">⚙️ Settings</h1><h3>Profile photo</h3><input type="file" accept="image/*"><button>Remove photo</button><h3>Name</h3><input maxlength="30" placeholder="Your name"><button>Save name</button><h3>Theme</h3><button>🌙 Dark</button><button>☀️ Light</button><p style="margin-top:14px;color:#ff9d42"></p>';
+  o.querySelectorAll('button,input').forEach(function(x){x.style.cssText=c;});
+  var b=o.querySelectorAll('button'),f=o.querySelector('input[type=file]'),n=o.querySelectorAll('input')[1],m=o.querySelector('p');
+  n.value=g('dinzo_owner');
+  b[0].onclick=function(){o.remove();};
+  b[1].onclick=function(){try{localStorage.removeItem('dinzo_photo');}catch(e){}apply();m.textContent='Photo removed ✅';};
+  b[2].onclick=function(){s('dinzo_owner',n.value.trim());apply();m.textContent='Name saved ✅';};
+  b[3].onclick=function(){s('dinzo_theme','dark');apply();};
+  b[4].onclick=function(){s('dinzo_theme','light');apply();};
+  f.onchange=function(){
+    var file=f.files[0];if(!file)return;
+    var i=new Image(),u=URL.createObjectURL(file);
+    i.onload=function(){
+      var v=document.createElement('canvas'),d=Math.min(i.width,i.height);v.width=v.height=200;
+      v.getContext('2d').drawImage(i,(i.width-d)/2,(i.height-d)/2,d,d,0,0,200,200);
+      URL.revokeObjectURL(u);
+      m.textContent=s('dinzo_photo',v.toDataURL('image/jpeg',0.85))?'Photo saved ✅':'Photo could not be saved';apply();
+    };
+    i.onerror=function(){m.textContent='Please choose another photo';};
+    i.src=u;
+  };
+  document.body.appendChild(o);
+}
+pb.onclick=open;apply();
+})();
+</script>
+
+<script>
+(function(){
+var KEY='AIzaSyDTfcV9Ks5bZLPjkbXVncySpX3yF-h7a5g',U='dinzo_user';
+function call(m,d){return fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return j;});}
+function nice(e){var t=e.message;
+  if(/EMAIL_EXISTS/.test(t))return 'An account with this email already exists. Please sign in.';
+  if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(t))return 'Incorrect email or password.';
+  if(/INVALID_EMAIL/.test(t))return 'Please enter a valid email address.';
+  if(/WEAK_PASSWORD/.test(t))return 'Password must be at least 6 characters.';
+  if(/TOO_MANY/.test(t))return 'Too many attempts. Please try again later.';
+  if(/fetch/i.test(t))return 'No internet connection.';
+  return 'Something went wrong: '+t;}
+function gate(){
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:#080b12;color:#fff;z-index:900;overflow:auto;padding:48px 28px';
+  o.innerHTML='<h1 style="color:#ff9d42">Welcome to DINZO</h1><p class="small">Sign in to continue</p><input type="email" placeholder="Email address" autocomplete="email"><input type="password" placeholder="Password (minimum 6 characters)"><button>Sign In</button><button>Create Account</button><button>Forgot Password?</button><p style="margin-top:16px;color:#ff9d42;line-height:1.5"></p>';
+  o.querySelectorAll('input,button').forEach(function(x){x.style.cssText='width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;background:#1a2233;color:#fff;font-size:16px';});
+  var i=o.querySelectorAll('input'),b=o.querySelectorAll('button'),m=o.querySelector('p:last-child');
+  b[0].style.background='#ff9f43';b[0].style.color='#000';
+  function run(job){m.textContent='Please wait...';b.forEach(function(x){x.disabled=true;});
+    job().then(function(t){if(t)m.textContent=t;}).catch(function(e){m.textContent=nice(e);}).then(function(){b.forEach(function(x){x.disabled=false;});});}
+  function cred(){return {email:i[0].value.trim(),password:i[1].value,returnSecureToken:true};}
+  function verify(tok){return call('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:tok}).then(function(){return 'A verification link has been sent to your email. Open it (check Spam too), then tap Sign In.';});}
+  b[0].onclick=function(){run(function(){var t;return call('signInWithPassword',cred()).then(function(j){t=j.idToken;return call('lookup',{idToken:t});}).then(function(j){
+    if(!j.users[0].emailVerified)return verify(t);
+    localStorage.setItem(U,j.users[0].email);o.remove();});});};
+  b[1].onclick=function(){run(function(){return call('signUp',cred()).then(function(j){return verify(j.idToken);});});};
+  b[2].onclick=function(){run(function(){return call('sendOobCode',{requestType:'PASSWORD_RESET',email:i[0].value.trim()}).then(function(){return 'If this email is registered, a password reset link has been sent.';});});};
+  document.body.appendChild(o);
+}
+var pb=document.getElementById('profileBtn'),settings=pb.onclick;
+pb.onclick=function(){
+  settings();
+  var p=document.body.lastElementChild,x=document.createElement('button');
+  x.textContent='Sign Out ('+localStorage.getItem(U)+')';
+  x.style.cssText='width:100%;margin-top:28px;padding:14px;border:0;border-radius:12px;background:#7a2a2a;color:#fff;font-size:16px';
+  x.onclick=function(){localStorage.removeItem(U);p.remove();gate();};
+  p.appendChild(x);
+};
+if(!localStorage.getItem(U))gate();
 })();
 </script>
