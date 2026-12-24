@@ -1701,3 +1701,34 @@ pb.onclick=function(){
 if(!localStorage.getItem(U))gate();
 })();
 </script>
+
+<script>
+(function(){
+if(window.Native){
+  var cur=null;
+  window.SpeechRecognition=function(){var me=this;this.lang='en-IN';this.start=function(){cur=me;Native.listen(me.lang);};this.stop=function(){};};
+  window._voice=function(t){var r=cur;cur=null;if(!r)return;if(t&&r.onresult)r.onresult({results:[[{transcript:t}]]});else if(r.onerror)r.onerror({error:'no-speech'});if(r.onend)r.onend();};
+  window.SpeechSynthesisUtterance=function(t){this.text=t;};
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speak:function(u){Native.speak(String(u.text));},cancel:function(){Native.stop();}}});
+}
+function db(){return new Promise(function(ok,no){var q=indexedDB.open('mylife_photos',1);q.onupgradeneeded=function(){q.result.createObjectStore('p',{keyPath:'id'});};q.onsuccess=function(){ok(q.result);};q.onerror=no;});}
+function all(d){return new Promise(function(ok){var q=d.transaction('p').objectStore('p').getAll();q.onsuccess=function(){ok(q.result);};});}
+function enc(v){if(v instanceof Blob)return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok({_blob:r.result});};r.readAsDataURL(v);});return Promise.resolve(v);}
+function backup(){db().then(all).then(function(rows){return Promise.all(rows.map(function(x){var o={},k=Object.keys(x);return Promise.all(k.map(function(n){return enc(x[n]).then(function(v){o[n]=v;});})).then(function(){return o;});}));}).then(function(p){
+  var l={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&!/key|gemini/i.test(k))l[k]=localStorage.getItem(k);}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({l:l,p:p})],{type:'application/json'}));a.download='dinzo-backup.json';document.body.appendChild(a);a.click();a.remove();});}
+function restore(f){f.text().then(function(t){var j=JSON.parse(t);
+  return Promise.all(j.p.map(function(x){return Promise.all(Object.keys(x).map(function(n){if(x[n]&&x[n]._blob)return fetch(x[n]._blob).then(function(r){return r.blob();}).then(function(b){x[n]=b;});})).then(function(){return x;});})).then(function(rows){
+    return db().then(function(d){return new Promise(function(ok,no){var tx=d.transaction('p','readwrite');rows.forEach(function(r){tx.objectStore('p').put(r);});tx.oncomplete=ok;tx.onerror=no;});});}).then(function(){
+    Object.keys(j.l).forEach(function(k){localStorage.setItem(k,j.l[k]);});alert('Data restored successfully.');location.reload();});
+}).catch(function(){alert('Could not restore this backup file.');});}
+var pb=document.getElementById('profileBtn'),prev=pb.onclick;
+pb.onclick=function(){
+  prev();var p=document.body.lastElementChild,css='width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#1a2233;color:#fff;font-size:16px';
+  var h=document.createElement('h3');h.textContent=window.Native?'Restore your old data':'Back up your data';p.appendChild(h);
+  var x=document.createElement(window.Native?'input':'button');x.style.cssText=css;
+  if(window.Native){x.type='file';x.onchange=function(){if(x.files[0])restore(x.files[0]);};}else{x.textContent='Download Backup';x.onclick=backup;}
+  p.appendChild(x);
+};
+})();
+</script>
