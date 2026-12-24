@@ -69,7 +69,7 @@ footer{text-align:center;color:#778397;margin:35px 0;font-size:12px}
 <div class="card"><div class="emoji">📔</div><b>Personal Space</b><p>Notes & Memories</p></div>
 <div class="card"><div class="emoji">✈️</div><b>Travel</b><p>Places & Trips</p></div>
 <div class="card"><div class="emoji">🎮</div><b>Interests</b><p>Music & Hobbies</p></div>
-<div class="card"><div class="emoji">🤖</div><b>AI Assistant</b><p>Your smart assistant</p></div>
+<div class="card"><div class="emoji">🤖</div><b>DINZO AI</b><p>Your smart assistant</p></div>
 </div>
 
 <footer>DINZO © 2026</footer>
@@ -1730,5 +1730,54 @@ pb.onclick=function(){
   if(window.Native){x.type='file';x.onchange=function(){if(x.files[0])restore(x.files[0]);};}else{x.textContent='Download Backup';x.onclick=backup;}
   p.appendChild(x);
 };
+})();
+</script>
+
+<script>
+(function(){
+var URL_='https://dinzo-ai.zodin533.workers.dev/';
+function g(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}}
+function s(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function ds(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function add(k,o){var a=g(k,[]);a.push(o);s(k,a);}
+function run(a){
+  var today=ds(new Date()),x=String(a.text||a.title||'').trim(),m=/^(\d{1,2}):(\d{2})$/.exec(a.time||'');
+  var time=m&&+m[1]<24&&+m[2]<60?('0'+m[1]).slice(-2)+':'+m[2]:'';
+  if(a.type==='water'){var n=parseInt(a.glasses,10);if(!n)return '';var w=g('mylife_water',{date:'',n:0});if(w.date!==today)w={date:today,n:0};w.n=Math.max(0,w.n+n);s('mylife_water',w);return '💧 Water today: '+w.n;}
+  if(a.type==='task'&&x){add('mylife_tasks',{text:x,done:false,pri:1});return '✅ Task saved: '+x;}
+  if(a.type==='note'&&x){add('mylife_notes',{t:x,d:today});return '📝 Note saved: '+x;}
+  if(a.type==='goal'&&x){add('mylife_goals',{text:x,p:0,due:''});return '🎯 Goal saved: '+x;}
+  if(a.type==='reminder'&&x&&time){add('mylife_rem',{text:x,time:time,fired:''});return '🔔 Reminder '+time+' saved (rings while DINZO is open): '+x;}
+  if(a.type==='alarm'&&time){
+    if(!(window.Native&&Native.alarm))return '⚠️ Alarm needs the latest DINZO app.';
+    return Native.alarm(+m[1],+m[2],String(a.label||'DINZO'))?'⏰ Alarm request sent for '+time+'. Please check your Clock app.':'⚠️ Could not set the alarm.';}
+  if(a.type==='open'){var q=String(a.section||'').toLowerCase(),c=[].filter.call(document.querySelectorAll('.card'),function(e){return q&&e.innerText.toLowerCase().indexOf(q)>=0;})[0];if(c){setTimeout(function(){var o=document.getElementById('dai');if(o)o.remove();c.click();},600);return '📂 Opening '+q;}}
+  return '';
+}
+function open(){
+  var o=document.createElement('div');o.id='dai';
+  o.style.cssText='position:fixed;inset:0;background:#080b12;color:#fff;z-index:300;overflow:auto;padding:22px';
+  o.innerHTML='<button>← Back</button><h1 style="color:#ff9f43">🤖 DINZO AI</h1><textarea placeholder="Ask or tell me anything about your day"></textarea><button>🎤 Speak</button><button>Send</button><p style="white-space:pre-wrap;line-height:1.6;margin-top:16px"></p>';
+  o.querySelectorAll('button,textarea').forEach(function(e){e.style.cssText='width:100%;margin-top:10px;padding:15px;border:0;border-radius:14px;background:#1a2233;color:#fff;font-size:16px';});
+  var b=o.querySelectorAll('button'),t=o.querySelector('textarea'),p=o.querySelector('p');
+  t.style.height='100px';b[1].style.background='#ff9f43';b[1].style.color='#000';
+  function send(){
+    var v=t.value.trim();if(!v||b[2].disabled)return;b[2].disabled=true;p.textContent='Thinking...';
+    var d=new Date();
+    fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:v,now:ds(d)+' '+d.toTimeString().slice(0,5)})})
+    .then(function(r){return r.json();}).then(function(j){
+      var done=(Array.isArray(j.actions)?j.actions:[]).map(run).filter(Boolean);
+      p.textContent=(j.reply||'')+(done.length?'\n\n'+done.join('\n'):'\n\n(Nothing was saved.)');
+      t.value='';if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(j.reply||''));
+    }).catch(function(){p.textContent='Could not reach DINZO AI. Please check your internet.';}).then(function(){b[2].disabled=false;});
+  }
+  b[0].onclick=function(){o.remove();};b[2].onclick=send;
+  b[1].onclick=function(){
+    var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){p.textContent='Voice input is not available. Please type.';return;}
+    var r=new R();r.lang='hi-IN';r.onresult=function(e){t.value=e.results[0][0].transcript;send();};r.onerror=function(){p.textContent='I could not hear you. Please try again.';};r.start();
+  };
+  document.body.appendChild(o);
+}
+window.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.card');if(c&&/AI Assistant|DINZO AI/.test(c.innerText)){e.stopPropagation();e.preventDefault();open();}},true);
 })();
 </script>
