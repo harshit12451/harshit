@@ -1877,3 +1877,22 @@ window.dinzoTones=function(){
 document.addEventListener('click',function(e){var i=e.target;if(i.type==='file'&&/audio/.test(i.accept)){e.preventDefault();e.stopPropagation();dinzoTones();}},true);
 })();
 </script>
+
+<script>
+(function(){
+if(!(window.Native&&Native.stopListen))return;
+var box,Old=window.SpeechRecognition,done=window._voice;
+function hide(){if(box){box.remove();box=null;}}
+window._voice=function(t){hide();done(t);};
+window._level=function(v){if(box)box.querySelector('svg').style.transform='scale('+(1+Math.max(0,v)/40)+')';};
+function show(){
+  hide();box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;background:rgba(5,7,12,.92);color:#fff;z-index:800;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px 60px';
+  var bars='';[26,48,74,48,26].forEach(function(h,i){bars+='<rect x="'+(38+i*16)+'" y="'+(70-h/2)+'" width="9" height="'+h+'" rx="4.5" fill="#10141f"><animate attributeName="height" values="'+h+';'+h/2+';'+h+'" dur="'+(0.7+i*0.11)+'s" repeatCount="indefinite"/><animate attributeName="y" values="'+(70-h/2)+';'+(70-h/4)+';'+(70-h/2)+'" dur="'+(0.7+i*0.11)+'s" repeatCount="indefinite"/></rect>';});
+  box.innerHTML='<svg width="150" height="150" viewBox="0 0 150 140" style="transition:transform .12s"><rect x="14" y="9" width="122" height="122" rx="44" fill="#ff9f43"/>'+bars+'</svg><h2 style="margin:28px 0 6px">DINZO is listening</h2><p style="color:#9aa4b8;margin:0 0 28px">Speak in Hindi or English</p><button style="padding:14px 44px;border:1px solid #394258;border-radius:30px;background:none;color:#fff;font-size:16px">Cancel</button>';
+  box.querySelector('button').onclick=function(){Native.stopListen();window._voice('');};
+  document.body.appendChild(box);
+}
+window.SpeechRecognition=function(){var r=new Old(),go=r.start;r.start=function(){show();go.call(r);};return r;};
+})();
+</script>
