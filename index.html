@@ -1792,9 +1792,9 @@ if(window.Native&&Native.sync){
     var r=g(),ch=false,list=[];
     r.forEach(function(x){
       if(!x.time)return;
-      if(!x.id){x.id=Math.floor(Math.random()*2e9)+1;ch=true;}
+      if(!x.id){x.id=Math.floor(Math.random()*2e9)+1;ch=true;if(x.clock&&window.dinzoPick){var t=dinzoPick();if(t)x.tone=t;}}
       if(x.clock&&!x.at){x.at=next(x.time);ch=true;}
-      list.push({id:x.id,label:String(x.text),daily:!x.clock,at:x.clock?x.at:next(x.time)});
+      list.push({id:x.id,label:String(x.text),daily:!x.clock,tone:window.dinzoTone?dinzoTone(x):'',at:x.clock?x.at:next(x.time)});
     });
     if(ch)localStorage.setItem('mylife_rem',JSON.stringify(r));
     var j=JSON.stringify(list);if(j!==last){last=j;Native.sync(j);}
@@ -1815,5 +1815,65 @@ pb.onclick=function(){
   b.onclick=function(){try{var o=JSON.parse(t.value);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});alert('Data restored.');location.reload();}catch(e){alert('This backup text is not valid.');}};
   [h,t,a,b].forEach(function(x){p.appendChild(x);});
 };
+})();
+</script>
+
+<script>
+(function(){
+if(!(window.Native&&Native.tones))return;
+function list(){return JSON.parse(Native.tones());}
+function get(k){return localStorage.getItem(k)||'';}
+function rem(){try{return JSON.parse(localStorage.getItem('mylife_rem'))||[];}catch(e){return [];}}
+function ok(id){return id==='phone'||list().some(function(t){return t.id===id;});}
+window.dinzoTone=function(x){
+  if(x.tone&&ok(x.tone))return x.tone;
+  var h=+String(x.time).split(':')[0],m=get('dinzo_morning'),d=get('dinzo_deftone');
+  if(h>=4&&h<12&&m&&ok(m))return m;
+  if(d&&ok(d))return d;
+  var l=list();return l.length?l[0].id:'phone';
+};
+var said='',when=0,real=window.fetch;
+window.fetch=function(u,o){if(String(u).indexOf('dinzo-ai')>=0&&o){try{said=JSON.parse(o.body).text.toLowerCase();when=Date.now();}catch(e){}}return real.apply(this,arguments);};
+window.dinzoPick=function(){
+  if(Date.now()-when>60000)return '';
+  var l=list(),hit='';
+  l.forEach(function(t){var n=t.name.toLowerCase().replace(/\.\w+$/,'');if(n.length>2&&said.indexOf(n)>=0)hit=t.id;});
+  if(hit||!/tone|song|टोन|गाना|गाने|रिंगटोन/.test(said))return hit;
+  if(/phone|फोन|फ़ोन/.test(said))return 'phone';
+  var w=[/पहल|pehl|first|\b1\b/,/दूसर|dusr|doosr|second|\b2\b/,/तीसर|teesr|third|\b3\b/,/चौथ|chauth|fourth|\b4\b/];
+  var near=(said.match(/.{0,14}(tone|song|टोन|गाना|गाने|रिंगटोन).{0,14}/)||[''])[0];
+  for(var i=0;i<w.length;i++)if(w[i].test(near)&&l[i])return l[i].id;
+  return '';
+};
+var box;
+window.dinzoTones=function(){
+  if(box)box.remove();
+  box=document.createElement('div');box.style.cssText='position:fixed;inset:0;background:#080b12;color:#fff;z-index:700;overflow:auto;padding:22px';
+  function btn(text,fn,p){var b=document.createElement('button');b.textContent=text;b.style.cssText='margin:6px 6px 0 0;padding:12px;border:0;border-radius:10px;background:#1a2233;color:#fff;font-size:15px';b.onclick=fn;(p||box).appendChild(b);return b;}
+  function head(t){var h=document.createElement('h3');h.textContent=t;h.style.marginTop='22px';box.appendChild(h);}
+  btn('← Back',function(){Native.stopTone();box.remove();});
+  btn('➕ Add tone',function(){Native.pickTone();});
+  btn('⏹ Stop sound',function(){Native.stopTone();});
+  var l=list(),d=get('dinzo_deftone'),m=get('dinzo_morning');
+  head('My tones');
+  l.forEach(function(t,i){
+    var p=document.createElement('p');p.textContent=(i+1)+'. '+t.name+(d===t.id?' (default)':'')+(m===t.id?' (morning)':'');p.style.marginTop='14px';box.appendChild(p);
+    btn('▶ Play',function(){Native.testTone(t.id);},p);
+    btn('Default',function(){localStorage.setItem('dinzo_deftone',t.id);dinzoTones();},p);
+    btn('Morning',function(){localStorage.setItem('dinzo_morning',t.id);dinzoTones();},p);
+    btn('Delete',function(){Native.removeTone(t.id);dinzoTones();},p);
+  });
+  btn('Use phone ringtone as default',function(){localStorage.setItem('dinzo_deftone','phone');localStorage.removeItem('dinzo_morning');dinzoTones();});
+  head('Tone for each reminder');
+  rem().forEach(function(r,n){
+    var p=document.createElement('p'),s=document.createElement('select');p.textContent=r.time+' '+r.text;p.style.marginTop='14px';
+    s.style.cssText='width:100%;padding:12px;background:#1a2233;color:#fff;border:0;border-radius:10px';
+    [{id:'',name:'Automatic'},{id:'phone',name:'Phone ringtone'}].concat(l).forEach(function(t){var o=new Option(t.name,t.id);s.add(o);});
+    s.value=r.tone||'';s.onchange=function(){var a=rem();a[n].tone=s.value;localStorage.setItem('mylife_rem',JSON.stringify(a));};
+    p.appendChild(s);box.appendChild(p);
+  });
+  document.body.appendChild(box);
+};
+document.addEventListener('click',function(e){var i=e.target;if(i.type==='file'&&/audio/.test(i.accept)){e.preventDefault();e.stopPropagation();dinzoTones();}},true);
 })();
 </script>
