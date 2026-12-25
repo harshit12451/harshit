@@ -144,7 +144,7 @@ function checkRem(){
   var rem=load('mylife_rem',[]),now=new Date(),ch=false;
   var hm=pad(now.getHours())+':'+pad(now.getMinutes());
   var today=ds(now);
-  rem.forEach(function(r){if(r.time===hm&&r.fired!==today){r.fired=today;ch=true;banner(r.text);}});
+  rem.forEach(function(r){if(!(window.Native&&Native.sync)&&!r.clock&&r.time===hm&&r.fired!==today){r.fired=today;ch=true;banner(r.text);}});
   if(ch){save('mylife_rem',rem);}
 }
 setInterval(checkRem,15000);
@@ -264,7 +264,7 @@ function remUI(p){
   var tm=el('input',fldCss+';width:105px');tm.type='time';
   var bar=addBar(b,'What should I remind you about?',[tm]);
   var list=el('div');b.appendChild(list);
-  note(b,'Reminders ring only while this app is open in the browser.');
+  note(b,'In the latest DINZO app, reminders ring with your chosen tone even when the app is closed.');
   if(window.dinzoSoundUI)window.dinzoSoundUI(b);
   function draw(){
     list.innerHTML='';
@@ -1747,10 +1747,10 @@ function run(a){
   if(a.type==='task'&&x){add('mylife_tasks',{text:x,done:false,pri:1});return '✅ Task saved: '+x;}
   if(a.type==='note'&&x){add('mylife_notes',{t:x,d:today});return '📝 Note saved: '+x;}
   if(a.type==='goal'&&x){add('mylife_goals',{text:x,p:0,due:''});return '🎯 Goal saved: '+x;}
-  if(a.type==='reminder'&&x&&time){add('mylife_rem',{text:x,time:time,fired:''});return '🔔 Reminder '+time+' saved (rings while DINZO is open): '+x;}
+  if(a.type==='reminder'&&x&&time){add('mylife_rem',{text:x,time:time,fired:'',clock:true});return '🔔 Reminder '+time+' saved: '+x;}
   if(a.type==='alarm'&&time){
     if(!(window.Native&&Native.alarm))return '⚠️ Alarm needs the latest DINZO app.';
-    return Native.alarm(+m[1],+m[2],String(a.label||'DINZO'))?'⏰ Alarm request sent for '+time+'. Please check your Clock app.':'⚠️ Could not set the alarm.';}
+    var label=String(a.label||'Alarm');if(!Native.sync&&!Native.alarm(+m[1],+m[2],label))return '⚠️ Could not set the alarm.';add('mylife_rem',{text:'⏰ '+label,time:time,fired:'',clock:true});return '⏰ Alarm set for '+time+' and added to Reminders.';}
   if(a.type==='open'){var q=String(a.section||'').toLowerCase(),c=[].filter.call(document.querySelectorAll('.card'),function(e){return q&&e.innerText.toLowerCase().indexOf(q)>=0;})[0];if(c){setTimeout(function(){var o=document.getElementById('dai');if(o)o.remove();c.click();},600);return '📂 Opening '+q;}}
   return '';
 }
@@ -1779,5 +1779,41 @@ function open(){
   document.body.appendChild(o);
 }
 window.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.card');if(c&&/AI Assistant|DINZO AI/.test(c.innerText)){e.stopPropagation();e.preventDefault();open();}},true);
+})();
+</script>
+
+<script>
+(function(){
+function g(){try{return JSON.parse(localStorage.getItem('mylife_rem'))||[];}catch(e){return [];}}
+function next(t){var p=t.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d.getTime();}
+if(window.Native&&Native.sync){
+  var last='';
+  setInterval(function(){
+    var r=g(),ch=false,list=[];
+    r.forEach(function(x){
+      if(!x.time)return;
+      if(!x.id){x.id=Math.floor(Math.random()*2e9)+1;ch=true;}
+      if(x.clock&&!x.at){x.at=next(x.time);ch=true;}
+      list.push({id:x.id,label:String(x.text),daily:!x.clock,at:x.clock?x.at:next(x.time)});
+    });
+    if(ch)localStorage.setItem('mylife_rem',JSON.stringify(r));
+    var j=JSON.stringify(list);if(j!==last){last=j;Native.sync(j);}
+  },1500);
+  document.addEventListener('change',function(e){
+    var i=e.target;if(i.type!=='file'||!/audio/.test(i.accept)||!i.files[0])return;
+    var f=i.files[0];if(f.size>15e6){alert('Please choose a file smaller than 15 MB.');return;}
+    var rd=new FileReader();rd.onload=function(){alert(Native.setTone(rd.result.split(',')[1])?'Alarm tone saved.':'Could not save this tone.');};rd.readAsDataURL(f);
+  },true);
+  document.addEventListener('click',function(e){if(e.target.textContent==='Use default beep')Native.defaultTone();},true);
+}
+var pb=document.getElementById('profileBtn'),prev=pb.onclick;
+pb.onclick=function(){
+  prev();var p=document.body.lastElementChild,css='width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#1a2233;color:#fff;font-size:16px';
+  var h=document.createElement('h3'),t=document.createElement('textarea'),a=document.createElement('button'),b=document.createElement('button');
+  h.textContent='Text backup';t.placeholder='Backup text';t.style.cssText=css+';height:90px';a.style.cssText=b.style.cssText=css;a.textContent='Create backup text';b.textContent='Restore from text';
+  a.onclick=function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&!/key|gemini/i.test(k))o[k]=localStorage.getItem(k);}t.value=JSON.stringify(o);t.select();document.execCommand('copy');alert('Backup copied. Paste it into a note or a message to yourself.');};
+  b.onclick=function(){try{var o=JSON.parse(t.value);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});alert('Data restored.');location.reload();}catch(e){alert('This backup text is not valid.');}};
+  [h,t,a,b].forEach(function(x){p.appendChild(x);});
+};
 })();
 </script>
