@@ -1771,29 +1771,83 @@ function run(a){
   if(a.type==='open'){var q=String(a.section||'').toLowerCase(),c=[].filter.call(document.querySelectorAll('.card'),function(e){return q&&e.innerText.toLowerCase().indexOf(q)>=0;})[0];if(c){setTimeout(function(){var o=document.getElementById('dai');if(o)o.remove();c.click();},600);return '📂 Opening '+q;}}
   return '';
 }
-function open(){
-  var o=document.createElement('div');o.id='dai';
-  o.style.cssText='position:fixed;inset:0;background:#080b12;color:#fff;z-index:300;overflow:auto;padding:22px';
-  o.innerHTML='<button>← Back</button><h1 style="color:#ff9f43">🤖 DINZO AI</h1><textarea placeholder="Ask or tell me anything about your day"></textarea><button>🎤 Speak</button><button>Send</button><p style="white-space:pre-wrap;line-height:1.6;margin-top:16px"></p>';
-  o.querySelectorAll('button,textarea').forEach(function(e){e.style.cssText='width:100%;margin-top:10px;padding:15px;border:0;border-radius:14px;background:#1a2233;color:#fff;font-size:16px';});
-  var b=o.querySelectorAll('button'),t=o.querySelector('textarea'),p=o.querySelector('p');
-  t.style.height='100px';b[1].style.background='#ff9f43';b[1].style.color='#000';
-  function send(){
-    var v=t.value.trim();if(!v||b[2].disabled)return;b[2].disabled=true;p.textContent='Thinking...';
-    var d=new Date();
-    fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:v,now:ds(d)+' '+d.toTimeString().slice(0,5)})})
-    .then(function(r){return r.json();}).then(function(j){
-      var done=(Array.isArray(j.actions)?j.actions:[]).map(run).filter(Boolean);
-      p.textContent=(j.reply||'')+(done.length?'\n\n'+done.join('\n'):j.quiet?'':'\n\n(Nothing was saved.)');
-      t.value='';if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(j.reply||''));
-    }).catch(function(){p.textContent='Could not reach DINZO AI. Please check your internet.';}).then(function(){b[2].disabled=false;});
+var CK='dinzo_ai_chat',MK='dinzo_ai_mem',SK='dinzo_ai_set';
+function cfg(){var d={hist:true,mem:true,ctl:true,send:true,voice:true},c=g(SK,{});for(var k in c)d[k]=c[k];return d;}
+function keep(k,v){try{s(k,v);}catch(e){alert('Phone storage is full. Clear AI chat in settings.');}}
+function mk(tag,css,text,par){var e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;if(par)par.appendChild(e);return e;}
+var BT='border:0;border-radius:14px;background:#1a2233;color:#fff;font-size:16px;padding:14px;';
+var POLICY=['Stored on your phone: Chat history (last 100 messages) and AI memory are saved in this app on this device. They stay after sign out until you delete them.',
+'Sent to the server: Your message and the time go to the DINZO AI server on Cloudflare. If sharing is on, recent chat (when history is on) and saved memory (when memory is on) are sent too.',
+'Your control: You can turn each feature off, delete single memories, or clear everything.',
+'Backup: DINZO backup text includes your AI chat and memory. Do not share it.',
+'Caution: Do not tell the AI passwords, OTPs or bank details. Answers can be wrong.'];
+function settings(refresh){
+  var o=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:320;overflow:auto;padding:22px','',document.body);
+  function draw(){
+    o.textContent='';var c=cfg();
+    mk('button',BT,'← Back',o).onclick=function(){o.remove();refresh();};
+    mk('h2','color:#ff9f43;margin:18px 0 6px','AI Privacy & Settings',o);
+    [['hist','Chat history save करें'],['mem','Memory (याद रखना)'],['send','पुरानी बातें AI server को भेजें'],['ctl','AI tasks/notes/alarm save करे और section खोले'],['voice','जवाब बोलकर सुनाए']].forEach(function(r){
+      var b=mk('button',BT+'display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:8px;text-align:left','',o);
+      mk('span','',r[1],b);mk('b','color:'+(c[r[0]]?'#4ade80':'#8d97aa'),c[r[0]]?'ON':'OFF',b);
+      b.onclick=function(){var x=cfg();x[r[0]]=!x[r[0]];keep(SK,x);draw();};
+    });
+    mk('h3','margin:22px 0 6px','AI Memory',o);
+    var m=g(MK,[]);if(!m.length)mk('p','color:#8d97aa','अभी कुछ याद नहीं। लिखें: याद रखो मेरा exam 5 जनवरी को है',o);
+    m.forEach(function(t,n){var row=mk('div','display:flex;gap:8px;align-items:center;margin-top:6px','',o);mk('span','flex:1;line-height:1.5',t,row);mk('button',BT,'✕',row).onclick=function(){var a=g(MK,[]);a.splice(n,1);keep(MK,a);draw();};});
+    [['Chat history मिटाएँ',CK],['सारी memory मिटाएँ',MK]].forEach(function(r){mk('button',BT+'width:100%;margin-top:10px;background:#7a2a2a',r[0],o).onclick=function(){if(confirm(r[0]+'?')){localStorage.removeItem(r[1]);draw();}};});
+    mk('h3','margin:22px 0 6px','DINZO AI Privacy Policy',o);
+    POLICY.forEach(function(t){mk('p','color:#aab3c5;line-height:1.6;font-size:14px',t,o);});
   }
-  b[0].onclick=function(){o.remove();};b[2].onclick=send;
-  b[1].onclick=function(){
-    var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){p.textContent='Voice input is not available. Please type.';return;}
-    var r=new R();r.lang='hi-IN';r.onresult=function(e){t.value=e.results[0][0].transcript;send();};r.onerror=function(){p.textContent='I could not hear you. Please try again.';};r.start();
+  draw();
+}
+function open(){
+  var o=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:300;display:flex;flex-direction:column;padding:16px','',document.body);o.id='dai';
+  var top=mk('div','display:flex;gap:10px;align-items:center','',o);
+  var gear=mk('button',BT,'☰',top);mk('b','flex:1;color:#ff9f43;font-size:20px','🤖 DINZO AI',top);
+  mk('button',BT,'✕',top).onclick=function(){o.remove();};
+  var log=mk('div','flex:1;overflow:auto;margin:12px 0;min-height:0','',o);
+  var t=mk('textarea',BT+'width:100%;height:70px;flex:none','',o);t.placeholder='Ask or tell me anything about your day';
+  var bar=mk('div','display:flex;gap:8px;margin-top:8px','',o);
+  var mic=mk('button',BT+'flex:1','🎤 Speak',bar),go=mk('button',BT+'flex:1;background:#ff9f43;color:#000','Send',bar);
+  function bubble(who,text){
+    var me=who==='user';
+    var d=mk('div','white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;padding:11px 14px;border-radius:14px;margin-top:8px;width:fit-content;max-width:85%;background:'+(me?'#ff9f43;color:#000;margin-left:auto':'#1a2233'),text,log);
+    log.scrollTop=log.scrollHeight;return d;
+  }
+  function record(who,text){if(!cfg().hist)return;var a=g(CK,[]);a.push({r:who,t:text,at:Date.now()});keep(CK,a.slice(-100));}
+  function draw(){log.textContent='';var a=g(CK,[]);if(!a.length)bubble('ai','Hello! मैं DINZO AI हूँ। कुछ भी पूछें या बताएँ।');a.forEach(function(m){bubble(m.r,m.t);});}
+  function say(text){if(cfg().voice&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}}
+  function local(v){
+    var c=cfg();if(!c.mem)return '';
+    if(/^(तुम्हें |तुझे |आपको )?(क्या[ -]क्या याद है|क्या याद है|kya[ -]?(kya )?yaad hai|what do you remember)[\s?।]*$/i.test(v)){var m=g(MK,[]);return m.length?'मुझे यह याद है:\n• '+m.join('\n• '):'अभी मुझे कुछ याद नहीं है।';}
+    var x=/^(?:याद रख(?:ो|ना|िए|ें)?|yaad rakh(?:o|na)?|remember)(?:\s+(?:कि|ki|that))?[\s:,-]+([\s\S]+)/i.exec(v);
+    if(!x)return '';
+    var a=g(MK,[]);a.push(x[1].trim().slice(0,200));keep(MK,a.slice(-50));return '🧠 याद रख लिया: '+x[1].trim();
+  }
+  function send(){
+    var v=t.value.trim();if(!v||go.disabled)return;t.value='';
+    var c=cfg(),past=c.hist&&c.send?g(CK,[]).slice(-10).map(function(m){return {role:m.r,text:m.t.slice(0,500)};}):[];
+    bubble('user',v);record('user',v);
+    var own=local(v);if(own){bubble('ai',own);record('ai',own);say(own);return;}
+    go.disabled=true;var wait=bubble('ai','Thinking...'),d=new Date();
+    var body={text:v,now:ds(d)+' '+d.toTimeString().slice(0,5)};
+    if(past.length)body.history=past;
+    if(c.mem&&c.send&&g(MK,[]).length)body.memory=g(MK,[]);
+    fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json();}).then(function(j){
+      var ctl=cfg().ctl,acts=Array.isArray(j.actions)?j.actions:[];
+      var done=ctl?acts.map(run).filter(Boolean):[];
+      var note=done.length?'\n\n'+done.join('\n'):j.quiet?'':!ctl&&acts.length?'\n\n(App control is OFF. Nothing was saved.)':'\n\n(Nothing was saved.)';
+      wait.textContent=(j.reply||'')+note;record('ai',wait.textContent);say(j.reply||'');
+    }).catch(function(){wait.textContent='Could not reach DINZO AI. Please check your internet.';}).then(function(){go.disabled=false;log.scrollTop=log.scrollHeight;});
+  }
+  gear.onclick=function(){settings(draw);};go.onclick=send;
+  mic.onclick=function(){
+    var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){bubble('ai','Voice input is not available. Please type.');return;}
+    var r=new R();r.lang='hi-IN';r.onresult=function(e){t.value=e.results[0][0].transcript;send();};r.onerror=function(){bubble('ai','I could not hear you. Please try again.');};r.start();
   };
-  document.body.appendChild(o);
+  draw();
 }
 window.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.card');if(c&&/AI Assistant|DINZO AI/.test(c.innerText)){e.stopPropagation();e.preventDefault();open();}},true);
 })();
