@@ -1826,6 +1826,13 @@ function prefs(refresh){
   var d=group(c,'Data');
   [['Clear chat history',CK],['Clear all memory',MK]].forEach(function(r){item(d,'trash',r[0],'',function(){if(confirm(r[0]+'?'))localStorage.removeItem(r[1]);},'#ff7b7b');});
 }
+function fem(x){
+  return String(x||'')
+    .replace(/(रह|सकत|करत|बतात|चाहत|देत|लेत|समझत|जानत|रखत|सोचत|मानत|पात)ा(?=\s+(हूँ|हूं|था))/g,'$1ी')
+    .replace(/(ूँ|ूं|ऊँ|ऊं)गा(?![\u0900-\u097F])/g,'$1गी')
+    .replace(/\b(rah|sakt|kart|batat|chaht|det|let|samajht|jaant)a(?=\s+(hoon|hu|hun)\b)/gi,'$1i')
+    .replace(/(oon|un)ga\b/gi,'$1gi');
+}
 function settings(refresh){
   var w=mk('div','position:fixed;inset:0;z-index:310;background:rgba(0,0,0,.5)','',document.body);
   w.onclick=function(e){if(e.target===w)w.remove();};
@@ -1848,7 +1855,16 @@ function open(){
   }
   function record(who,text){if(!cfg().hist)return;var a=g(CK,[]);a.push({r:who,t:text,at:Date.now()});keep(CK,a.slice(-100));}
   function draw(){log.textContent='';var a=g(CK,[]);if(!a.length)bubble('ai',"Hello! I'm DINZO AI. Ask or tell me anything.");a.forEach(function(m){bubble(m.r,m.t);});}
-  function say(text){if(cfg().voice&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}}
+  function say(text){
+    if(!cfg().voice||!window.speechSynthesis)return;
+    var clean=String(text).replace(/[\u2190-\u2BFF\uD800-\uDFFF\uFE0F•]/g,'').trim();if(!clean)return;
+    var lang=/[\u0900-\u097F]/.test(clean)?'hi-IN':'en-IN',u=new SpeechSynthesisUtterance(clean);
+    var list=speechSynthesis.getVoices().filter(function(v){return v.lang.replace('_','-')===lang;});
+    var f=list.filter(function(v){return /female|swara|neerja|heera|kalpana|lekha|google हिन्दी/i.test(v.name);})[0];
+    u.lang=lang;if(f)u.voice=f;u.pitch=f?1.05:1.2;u.rate=0.97;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }
+  if(window.speechSynthesis)speechSynthesis.getVoices();
   function local(v){
     var c=cfg();if(!c.mem)return '';
     if(/^(तुम्हें |तुझे |आपको )?(क्या[ -]क्या याद है|क्या याद है|kya[ -]?(kya )?yaad hai|what do you remember)[\s?।]*$/i.test(v)){var m=g(MK,[]);return m.length?'Here is what I remember:\n• '+m.join('\n• '):'I have nothing saved yet.';}
@@ -1870,7 +1886,7 @@ function open(){
       var ctl=cfg().ctl,acts=Array.isArray(j.actions)?j.actions:[];
       var done=ctl?acts.map(run).filter(Boolean):[];
       var note=done.length?'\n\n'+done.join('\n'):j.quiet?'':!ctl&&acts.length?'\n\n(App control is OFF. Nothing was saved.)':'\n\n(Nothing was saved.)';
-      wait.textContent=(j.reply||'')+note;record('ai',wait.textContent);say(j.reply||'');
+      var rep=fem(j.reply);wait.textContent=rep+note;record('ai',wait.textContent);say(rep);
     }).catch(function(){wait.textContent='Could not reach DINZO AI. Please check your internet.';}).then(function(){go.disabled=false;log.scrollTop=log.scrollHeight;});
   }
   gear.onclick=function(){settings(draw);};go.onclick=send;
