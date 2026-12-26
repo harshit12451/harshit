@@ -1784,7 +1784,7 @@ function open(){
     fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:v,now:ds(d)+' '+d.toTimeString().slice(0,5)})})
     .then(function(r){return r.json();}).then(function(j){
       var done=(Array.isArray(j.actions)?j.actions:[]).map(run).filter(Boolean);
-      p.textContent=(j.reply||'')+(done.length?'\n\n'+done.join('\n'):'\n\n(Nothing was saved.)');
+      p.textContent=(j.reply||'')+(done.length?'\n\n'+done.join('\n'):j.quiet?'':'\n\n(Nothing was saved.)');
       t.value='';if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(j.reply||''));
     }).catch(function(){p.textContent='Could not reach DINZO AI. Please check your internet.';}).then(function(){b[2].disabled=false;});
   }
@@ -2008,5 +2008,97 @@ var timer=setInterval(function(){
   if(!get('dinzo_user'))return;
   clearInterval(timer);permissions();if(!get('dinzo_profile'))profile();
 },700);
+})();
+</script>
+
+<script>
+(function(){
+var C='Delhi,28.61,77.21;Mumbai,19.08,72.88;Kolkata,22.57,88.36;Chennai,13.08,80.27;Bengaluru,12.97,77.59;Hyderabad,17.39,78.49;Ahmedabad,23.02,72.57;Pune,18.52,73.86;Jaipur,26.91,75.79;Lucknow,26.85,80.95;Kanpur,26.45,80.33;Prayagraj,25.44,81.85;Varanasi,25.32,82.97;Agra,27.18,78.01;Ayodhya,26.8,82.2;Ballia,25.76,84.15;Gorakhpur,26.76,83.37;Patna,25.59,85.14;Gaya,24.79,85;Ranchi,23.34,85.31;Bhopal,23.26,77.41;Indore,22.72,75.86;Nagpur,21.15,79.09;Surat,21.17,72.83;Vadodara,22.31,73.18;Udaipur,24.59,73.71;Jodhpur,26.24,73.02;Chandigarh,30.73,76.78;Amritsar,31.63,74.87;Dehradun,30.32,78.03;Rishikesh,30.09,78.27;Shimla,31.1,77.17;Manali,32.24,77.19;Srinagar,34.08,74.8;Guwahati,26.14,91.74;Bhubaneswar,20.3,85.82;Puri,19.81,85.83;Visakhapatnam,17.69,83.22;Kochi,9.93,76.27;Panaji,15.49,73.83;Mysuru,12.3,76.64;Raipur,21.25,81.63;Noida,28.54,77.39;Gurugram,28.46,77.03'.split(';').map(function(r){var a=r.split(',');return [a[0],+a[1],+a[2]];});
+function city(x){
+  if(x.city)return x.city;
+  if(x.lat==null)return 'Unknown place';
+  var best,d=1e9;C.forEach(function(c){var v=Math.hypot(c[1]-x.lat,(c[2]-(x.lng!=null?x.lng:x.lon))*0.9);if(v<d){d=v;best=c[0];}});
+  return d<0.45?best:'Near '+best;
+}
+function db(cb){var q=indexedDB.open('mylife_photos',1);q.onupgradeneeded=function(){q.result.createObjectStore('p',{keyPath:'id'});};q.onsuccess=function(){cb(q.result);};}
+function el(t,css,text,p){var e=document.createElement(t);e.style.cssText=css;if(text)e.textContent=text;if(p)p.appendChild(e);return e;}
+function screen(z){return el('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:'+z+';overflow:auto;padding:22px','',document.body);}
+var btnCss='border:0;border-radius:30px;padding:13px 20px;background:#1a2233;color:#fff;font-size:15px';
+function camera(front,auto,done){
+  var o=screen(660);o.style.cssText+=';padding:0;display:flex;flex-direction:column;background:#000';
+  var v=el('video','flex:1;min-height:0;width:100%;object-fit:cover','',o);v.autoplay=true;v.muted=true;v.playsInline=true;
+  var count=el('div','position:absolute;top:35%;width:100%;text-align:center;font:700 90px sans-serif','',o);
+  var bar=el('div','display:flex;justify-content:space-around;align-items:center;padding:18px','',o),stream,timer;
+  function stop(){clearInterval(timer);count.textContent='';if(stream)stream.getTracks().forEach(function(t){t.stop();});}
+  function start(){stop();v.style.transform=front?'scaleX(-1)':'';
+    navigator.mediaDevices.getUserMedia({video:{facingMode:front?'user':'environment'},audio:false}).then(function(s){if(!o.isConnected){s.getTracks().forEach(function(t){t.stop();});return;}stream=s;v.srcObject=s;
+      if(auto){var n=3;count.textContent=n;timer=setInterval(function(){count.textContent=--n||'';if(!n){auto=false;shoot();}},1000);}
+    }).catch(function(){alert('Please allow camera access for DINZO.');o.remove();});}
+  function shoot(){
+    if(!v.videoWidth)return;
+    var c=document.createElement('canvas'),k=Math.min(1,1280/v.videoWidth);c.width=v.videoWidth*k;c.height=v.videoHeight*k;
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);var img=c.toDataURL('image/jpeg',.85);stop();o.remove();
+    function save(lat,lng){db(function(d){var x={id:Date.now(),img:img,lat:lat,lng:lng,place:'',time:new Date().toLocaleString()};var t=d.transaction('p','readwrite');t.objectStore('p').put(x);t.oncomplete=function(){done&&done(x);};});}
+    navigator.geolocation.getCurrentPosition(function(p){save(p.coords.latitude,p.coords.longitude);},function(){save(null,null);},{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  }
+  el('button',btnCss,'✕',bar).onclick=function(){stop();o.remove();};
+  el('button','width:74px;height:74px;border-radius:50%;background:#fff;border:6px solid #ff9f43','',bar).onclick=shoot;
+  el('button',btnCss,'⟲ Flip',bar).onclick=function(){front=!front;auto=false;start();};
+  start();
+}
+function map(names){
+  var h=Math.max(1,names.length)*96+30,pts=names.map(function(n,i){return [i%2?250:70,50+i*96];});
+  var path=pts.map(function(p,i){if(!i)return 'M'+p;var a=pts[i-1];return 'C'+a[0]+','+(a[1]+70)+' '+p[0]+','+(p[1]-70)+' '+p;}).join(' ');
+  var s='<svg viewBox="0 0 320 '+h+'" style="width:100%;background:#101726;border-radius:20px"><path d="'+path+'" fill="none" stroke="#ff9f43" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"><animate attributeName="stroke-dashoffset" from="120" to="0" dur="4s" repeatCount="indefinite"/></path>';
+  pts.forEach(function(p,i){var n=names[i].replace(/[<&]/g,'');s+='<g transform="translate('+p+')"><ellipse cy="4" rx="14" ry="4" fill="#000" opacity=".4"/><path d="M0 3C-9-9-13-14-13-21a13 13 0 1 1 26 0c0 7-4 12-13 24z" fill="#ff9f43"/><circle cy="-21" r="5" fill="#101726"/><text x="'+(i%2?-20:20)+'" y="-14" text-anchor="'+(i%2?'end':'start')+'" fill="#fff" font-size="15" font-weight="700">'+n+'</text></g>';});
+  return s+'</svg>';
+}
+function travel(){
+  var o=screen(280);
+  el('button','border:0;background:none;color:#ff9f43;font-size:16px;padding:6px 0','← Back',o).onclick=function(){o.remove();};
+  el('h1','margin:8px 0 2px;font-size:30px','My journeys',o);el('p','margin:0 0 16px;color:#929caf','Every photo, pinned to its place.',o);
+  var row=el('div','display:flex;gap:10px;margin-bottom:18px','',o),body=el('div','','',o);
+  el('button',btnCss+';flex:1;background:#ff9f43;color:#14100a;font-weight:700','Camera',row).onclick=function(){camera(false,false,draw);};
+  el('button',btnCss+';flex:1','Selfie',row).onclick=function(){camera(true,false,draw);};
+  function draw(){db(function(d){d.transaction('p').objectStore('p').getAll().onsuccess=function(e){
+    var groups={},order=[];e.target.result.sort(function(a,b){return a.id-b.id;}).forEach(function(x){var n=city(x);if(!groups[n]){groups[n]=[];order.push(n);}groups[n].push(x);});
+    body.textContent='';
+    if(!order.length){el('p','color:#929caf;text-align:center;margin-top:40px','Take your first photo to start the map.',body);return;}
+    el('div','','',body).innerHTML=map(order);
+    order.slice().reverse().forEach(function(n){
+      var card=el('div','background:#151b28;border-radius:18px;padding:14px;margin-top:14px','',body);
+      el('b','',n+' · '+groups[n].length,card);
+      var t=el('div','display:flex;gap:8px;margin-top:10px','',card);
+      groups[n].slice(-4).forEach(function(x){var i=el('img','width:23%;aspect-ratio:1;object-fit:cover;border-radius:10px','',t);i.src=x.img;});
+      card.onclick=function(){folder(n,groups[n],draw);};
+    });
+  };});}
+  draw();
+}
+function folder(name,list,done){
+  var o=screen(290);
+  el('button','border:0;background:none;color:#ff9f43;font-size:16px','← Back',o).onclick=function(){o.remove();done();};
+  el('h2','margin:10px 0',name,o);
+  el('button',btnCss,'✎ Rename place',o).onclick=function(){var n=prompt('Place name',name);if(!n)return;db(function(d){var t=d.transaction('p','readwrite');list.forEach(function(x){x.city=n.slice(0,30);t.objectStore('p').put(x);});t.oncomplete=function(){o.remove();done();};});};
+  var g=el('div','display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px','',o);
+  list.forEach(function(x){var i=el('img','width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px','',g);i.src=x.img;i.onclick=function(){
+    var f=screen(295);var big=el('img','width:100%;border-radius:14px','',f);big.src=x.img;el('p','color:#929caf',x.time||'',f);
+    el('button',btnCss,'← Back',f).onclick=function(){f.remove();};
+    el('button',btnCss+';margin-left:10px;background:#7a2a2a','Delete',f).onclick=function(){if(!confirm('Delete this photo?'))return;db(function(d){var t=d.transaction('p','readwrite');t.objectStore('p').delete(x.id);t.oncomplete=function(){f.remove();i.remove();list.splice(list.indexOf(x),1);};});};
+  };});
+}
+window.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.card');if(c&&/Travel/.test(c.innerText)){e.stopPropagation();e.preventDefault();travel();}},true);
+var real=window.fetch;
+window.fetch=function(u,opt){
+  if(String(u).indexOf('dinzo-ai')>=0&&opt){
+    var t='';try{t=JSON.parse(opt.body).text.toLowerCase();}catch(e){}
+    if(/photo|foto|selfie|camera|फोटो|फ़ोटो|सेल्फी|कैमरा/.test(t)&&/click|take|open|khinch|kheench|khich|क्लिक|खींच|खीच|खिच|खोल|ओपन|ले लो/.test(t)){
+      var front=/front|selfie|meri|\bmy\b|फ्रंट|सेल्फी|मेरी|मेरा/.test(t)&&!/back|rear|बैक|पीछे/.test(t);
+      setTimeout(function(){camera(front,true,function(x){alert('Photo saved in Travel: '+city(x));});},200);
+      return Promise.resolve(new Response(JSON.stringify({reply:'Opening the '+(front?'front':'back')+' camera. Smile!',actions:[],quiet:true})));
+    }
+  }
+  return real.apply(this,arguments);
+};
 })();
 </script>
