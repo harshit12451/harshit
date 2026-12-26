@@ -1672,21 +1672,33 @@ function nice(e){var t=e.message;
   if(/fetch/i.test(t))return 'No internet connection.';
   return 'Something went wrong: '+t;}
 function gate(){
-  var o=document.createElement('div');
-  o.id='dlogin';o.style.cssText='position:fixed;inset:0;background:#0b0e14;color:#fff;z-index:900;overflow:auto';
-  var css='#dlogin input{width:100%;box-sizing:border-box;background:none;border:0;border-bottom:1.5px solid #2c3445;border-radius:0;color:#fff;font:16px inherit;padding:8px 0 12px;margin:0 0 22px;outline:0}#dlogin input:focus{border-color:#ff9f43}#dlogin label{display:block;color:#8a93a6;font-size:13px}#dlogin button{font:15px inherit;border:0;background:none;color:#fff;padding:12px 0}#dlogin .go{width:100%;background:#ff9f43;color:#14100a;font-weight:700;border-radius:10px;padding:16px;margin-top:6px}';
-  o.innerHTML='<style>'+css+'</style><div style="max-width:420px;margin:auto;padding:44px 28px 28px"><img src="icon-192.png" alt="DINZO" style="width:64px;height:64px;border-radius:16px"><h1 style="font-size:34px;line-height:1.15;letter-spacing:-.5px;margin:28px 0 8px;text-align:left">Plan the day.<br><span style="color:#ff9f43">Own the semester.</span></h1><p style="color:#8a93a6;margin:0 0 34px">Sign in to your DINZO account.</p><label>Email</label><input type="email" autocomplete="email"><label>Password</label><input type="password" placeholder="At least 6 characters"><button class="go">Sign in</button><div style="display:flex;justify-content:space-between;margin-top:8px"><button style="color:#ff9f43">Create account</button><button style="color:#8a93a6">Forgot password?</button></div><p style="margin-top:14px;color:#ffb877;line-height:1.5"></p></div>';
-  var i=o.querySelectorAll('input'),b=o.querySelectorAll('button'),m=o.querySelector('p:last-child');
-  function run(job){m.textContent='Please wait...';b.forEach(function(x){x.disabled=true;});
-    job().then(function(t){if(t)m.textContent=t;}).catch(function(e){m.textContent=nice(e);}).then(function(){b.forEach(function(x){x.disabled=false;});});}
-  function cred(){return {email:i[0].value.trim(),password:i[1].value,returnSecureToken:true};}
-  function verify(tok){return call('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:tok}).then(function(){return 'A verification link has been sent to your email. Open it (check Spam too), then tap Sign In.';});}
-  b[0].onclick=function(){run(function(){var t;return call('signInWithPassword',cred()).then(function(j){t=j.idToken;return call('lookup',{idToken:t});}).then(function(j){
-    if(!j.users[0].emailVerified)return verify(t);
-    localStorage.setItem(U,j.users[0].email);o.remove();});});};
-  b[1].onclick=function(){run(function(){return call('signUp',cred()).then(function(j){return verify(j.idToken);});});};
-  b[2].onclick=function(){run(function(){return call('sendOobCode',{requestType:'PASSWORD_RESET',email:i[0].value.trim()}).then(function(){return 'If this email is registered, a password reset link has been sent.';});});};
-  document.body.appendChild(o);
+  var API='https://script.google.com/macros/s/AKfycby4bh274S6q3OL3OaX_LwpxxTuugpwuOXbSEd-KhFiuOTEi9ATCFNjJcsbzuikUHfDxiQ/exec';
+  var o=document.createElement('div'),email='',timer;
+  o.id='dlogin';o.style.cssText='position:fixed;inset:0;background:radial-gradient(120% 55% at 90% 0,#1a2a4d 0,#0b0e14 62%);color:#fff;z-index:900;overflow:auto';
+  var css='#dlogin input{width:100%;box-sizing:border-box;background:none;border:0;border-bottom:1.5px solid #2c3445;border-radius:0;color:#fff;font:18px sans-serif;padding:8px 0 12px;margin:0 0 22px;outline:0}#dlogin input:focus{border-color:#ff9f43}#dlogin button{font:15px sans-serif;border:0;background:none;color:#8a93a6;padding:12px 0}#dlogin .go{width:100%;background:#ff9f43;color:#14100a;font-weight:700;border-radius:10px;padding:16px}#dlogin button:disabled{opacity:.5}#dlogin .code{position:absolute;inset:0;height:100%;opacity:0;margin:0}#dlogin .cells{display:flex;gap:9px;margin:0 0 24px;position:relative}#dlogin .cells i{flex:1;height:58px;border-radius:14px;background:#141925;border:1.5px solid #252d3f;font:700 26px/55px sans-serif;text-align:center;transition:.15s}#dlogin .cells i.on{border-color:#ff9f43;transform:translateY(-3px);box-shadow:0 8px 20px rgba(255,159,67,.18)}#dlogin .dorbit{position:relative;width:104px;height:104px;margin:0 0 6px -8px}#dlogin .dorbit img{position:absolute;left:20px;top:20px;width:64px;height:64px;border-radius:16px;box-shadow:0 10px 34px rgba(31,111,255,.45)}#dlogin .dorbit span{position:absolute;left:0;right:0;top:32px;height:40px;border:2px solid transparent;border-top-color:#ffb100;border-right-color:#1f6fff;border-radius:50%;animation:dorb 4s linear infinite}@keyframes dorb{to{transform:rotate(360deg)}}#dlogin .foot{color:#5d667a;font-size:12px;margin-top:26px;text-align:center}';
+  o.innerHTML='<style>'+css+'</style><div style="max-width:420px;margin:auto;padding:44px 28px"><div class="dorbit"><span></span><img src="icon-192.png" alt="DINZO"></div><h1 style="font-size:32px;line-height:1.15;margin:28px 0 8px;text-align:left"></h1><p class="sub" style="color:#8a93a6;margin:0 0 34px"></p><input><button class="go"></button><div style="display:flex;justify-content:space-between;margin-top:8px"><button></button><button></button></div><p class="msg" style="color:#ffb877;line-height:1.5"></p><p class="foot">Your code is valid for 10 minutes. Terms and Privacy Policy are in your profile.</p></div>';
+  var h=o.querySelector('h1'),sub=o.querySelector('.sub'),inp=o.querySelector('input'),b=o.querySelectorAll('button'),m=o.querySelector('.msg');
+  function post(d){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(r){return r.json();});}
+  function run(d,then){m.textContent='Please wait...';b[0].disabled=true;post(d).then(function(j){if(!j.ok){m.textContent=j.msg||'Something went wrong.';return;}m.textContent='';then();}).catch(function(){m.textContent='Could not connect. Please check your internet.';}).then(function(){b[0].disabled=false;});}
+  function wait(){clearInterval(timer);var s=60;b[2].disabled=true;timer=setInterval(function(){s--;b[2].textContent=s>0?'Resend in '+s+'s':'Resend code';if(s<=0){b[2].disabled=false;clearInterval(timer);}},1000);b[2].textContent='Resend in 60s';}
+  function emailStep(){
+    clearInterval(timer);var old=o.querySelector('.cells');if(old){old.parentNode.insertBefore(inp,old);old.remove();inp.oninput=null;}h.innerHTML='Big dreams.<br><span style="color:#ff9f43">Daily moves.</span>';sub.textContent='Your whole student life, in one calm space. Drop your email to get started.';
+    inp.type='email';inp.className='';inp.value=email;inp.placeholder='Email address';inp.removeAttribute('maxlength');
+    b[0].textContent='Get my code →';b[1].style.display=b[2].style.display='none';m.textContent='';
+    b[0].onclick=function(){email=inp.value.trim().toLowerCase();run({action:'send',email:email},codeStep);};
+  }
+  function codeStep(){
+    h.textContent='Check your inbox ✦';sub.textContent='Enter the 6-digit code sent to '+email+'. Check Spam too.';
+    inp.type='text';inp.inputMode='numeric';inp.autocomplete='one-time-code';inp.className='code';inp.maxLength=6;inp.value='';inp.placeholder='••••••';
+    b[0].textContent='Let me in';b[1].style.display=b[2].style.display='';b[1].textContent='Change email';b[1].onclick=emailStep;
+    b[2].onclick=function(){run({action:'send',email:email},wait);};wait();
+    var row=document.createElement('div');row.className='cells';row.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i>';inp.parentNode.insertBefore(row,inp);row.appendChild(inp);
+    var cells=row.querySelectorAll('i');
+    function paint(){var v=inp.value;cells.forEach(function(c,n){c.textContent=v[n]||'';c.className=n===Math.min(v.length,5)?'on':'';});}
+    inp.oninput=function(){inp.value=inp.value.replace(/\D/g,'').slice(0,6);paint();if(inp.value.length===6&&!b[0].disabled)b[0].click();};paint();
+    b[0].onclick=function(){run({action:'verify',email:email,code:inp.value.trim()},function(){localStorage.setItem(U,email);clearInterval(timer);o.remove();});};
+  }
+  document.body.appendChild(o);emailStep();
 }
 var pb=document.getElementById('profileBtn'),settings=pb.onclick;
 pb.onclick=function(){
@@ -1909,8 +1921,8 @@ function refresh(){
   document.getElementById('greet').textContent='Hello'+(g('dinzo_owner')?', '+g('dinzo_owner'):'')+' 👋';
 }
 var DOC={
-'Terms & Conditions':['Using DINZO: DINZO is a study and daily life organiser. Use it lawfully and do not misuse its services.','Your account: Keep your password private. You are responsible for activity on your account.','DINZO AI: Answers may be wrong. Check important information, times and alarms yourself.','Alarms: Phone settings or battery limits can delay or stop alarms. Do not rely on DINZO alone for critical matters.','Payments: DINZO does not take payments at present. Terms will be updated before any paid feature.','Age: If you are under 18, use DINZO with a parent or guardian’s permission.','Changes: DINZO and these terms may be updated.'],
-'Privacy Policy':['Sign-in: Your email and password are handled by Google Firebase Authentication.','On your phone: Notes, tasks, reminders, photos and alarm tones are stored on your device.','DINZO AI: The message you send is processed on Cloudflare to produce a reply.','Voice: Your phone’s speech service converts speech to text.','Permissions: Camera, microphone, location and notifications are used only for their features.','Backup: Backup text contains your personal data. Share it with nobody.','Deletion: Clearing or uninstalling the app removes data stored on the phone. It does not delete your sign-in account.']};
+'Terms & Conditions':['Using DINZO: DINZO is a study and daily life organiser. Use it lawfully and do not misuse its services.','Your account: Never share your sign-in code. You are responsible for activity on your account.','DINZO AI: Answers may be wrong. Check important information, times and alarms yourself.','Alarms: Phone settings or battery limits can delay or stop alarms. Do not rely on DINZO alone for critical matters.','Payments: DINZO does not take payments at present. Terms will be updated before any paid feature.','Age: If you are under 18, use DINZO with a parent or guardian’s permission.','Changes: DINZO and these terms may be updated.'],
+'Privacy Policy':['Sign-in: We email a one-time code to your address using a Google service. No password is needed.','On your phone: Notes, tasks, reminders, photos and alarm tones are stored on your device.','DINZO AI: The message you send is processed on Cloudflare to produce a reply.','Voice: Your phone’s speech service converts speech to text.','Permissions: Camera, microphone, location and notifications are used only for their features.','Backup: Backup text contains your personal data. Share it with nobody.','Deletion: Clearing or uninstalling the app removes data stored on the phone. It does not delete your sign-in account.']};
 function doc(name){
   close();var o=el('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:650;overflow:auto;padding:24px','',document.body);
   el('button','border:0;background:none;color:#ff9f43;font-size:16px;padding:8px 0','← Back',o).onclick=function(){o.remove();};
@@ -1972,5 +1984,39 @@ var timer=setInterval(function(){
   c.onclick=function(){localStorage.setItem('dinzo_perm_done','1');o.remove();};o.appendChild(c);
   document.body.appendChild(o);
 },800);
+})();
+</script>
+
+<script>
+(function(){
+function g(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}}
+var hero=[].filter.call(document.querySelectorAll('div'),function(e){return /^MY LIFE/.test(e.innerText||'')&&e.innerText.length<80;})[0];
+if(!hero)return;
+var st=document.createElement('style');
+st.textContent='#dtoday .row{display:flex;gap:8px;margin:16px 0}#dtoday .s{flex:1;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 8px;text-align:center}#dtoday .s b{display:block;font-size:20px}#dtoday .s small,#dtoday p{color:#9aa4b8;font-size:12px;margin:0}#dtoday button{flex:1;border:0;border-radius:30px;padding:12px;background:#ff9f43;color:#14100a;font-weight:700;font-size:14px}#dtoday button+button{background:rgba(255,255,255,.08);color:#fff}';
+document.head.appendChild(st);
+var box=document.createElement('div');box.id='dtoday';hero.textContent='';hero.appendChild(box);
+var lines=['Small steps still count.','Start before you feel ready.','One focused hour beats a distracted day.','Progress, not perfection.','Show up today. Thank yourself later.','Your pace is still a pace.','Make today a little easier for tomorrow.'];
+function draw(){
+  var d=new Date(),h=d.getHours(),iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var name=localStorage.getItem('dinzo_owner')||'';
+  var hi=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(name?', '+name:'');
+  var gr=document.getElementById('greet');if(gr)gr.textContent=hi+(h<17?' ☀️':' 🌙');
+  var w=g('mylife_water',{}),tasks=g('mylife_tasks',[]).filter(function(t){return !t.done;}).length,rem=g('mylife_rem',[]).length;
+  var ex=g('dinzo_exam',null),left=ex?Math.ceil((new Date(ex.date+'T00:00')-new Date(iso+'T00:00'))/864e5):null;
+  box.innerHTML='<b style="color:#ffb066;letter-spacing:2px;font-size:12px">TODAY</b><div style="font-size:18px;font-weight:600;margin-top:6px">'+lines[d.getDay()]+'</div><div class="row"><div class="s"><b>'+(w.date===iso?w.n:0)+'</b><small>glasses</small></div><div class="s"><b>'+tasks+'</b><small>to-dos left</small></div><div class="s"><b>'+rem+'</b><small>reminders</small></div></div><p class="ex"></p><div class="row" style="margin-bottom:0"><button>▶ Focus 25 min</button><button>Exam countdown</button></div>';
+  box.querySelector('.ex').textContent=left!==null&&left>=0?'🎯 '+ex.name+': '+(left?left+' days to go':'it’s today. You’ve got this!'):'';
+  var b=box.querySelectorAll('button');b[0].onclick=focus;
+  b[1].onclick=function(){var n=prompt('Exam name','Mid sem');if(!n)return;var dt=prompt('Exam date (DD-MM-YYYY)');var m=/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/.exec(dt||'');if(!m){if(dt!==null)alert('Please use DD-MM-YYYY.');return;}localStorage.setItem('dinzo_exam',JSON.stringify({name:n.slice(0,40),date:m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}));draw();};
+}
+function focus(){
+  var end=Date.now()+25*60000,o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#1a2a4d,#07090e 70%);color:#fff;z-index:640;display:flex;flex-direction:column;align-items:center;justify-content:center';
+  o.innerHTML='<p style="letter-spacing:4px;color:#ffb066;font-size:12px">DEEP FOCUS</p><div style="font:700 72px monospace"></div><p style="color:#9aa4b8">Phone down. Mind on.</p><button style="margin-top:30px;border:1px solid #3a445c;background:none;color:#fff;border-radius:30px;padding:14px 40px;font-size:15px">End session</button>';
+  var t=o.querySelector('div'),id=setInterval(tick,500);
+  function tick(){var s=Math.max(0,Math.round((end-Date.now())/1000));t.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);if(!s){clearInterval(id);o.querySelectorAll('p')[1].textContent='Nicely done. Take a 5 minute break.';if(navigator.vibrate)navigator.vibrate([400,200,400]);}}
+  o.querySelector('button').onclick=function(){clearInterval(id);o.remove();};tick();document.body.appendChild(o);
+}
+draw();setInterval(draw,5000);
 })();
 </script>
