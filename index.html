@@ -1781,25 +1781,56 @@ var POLICY=['Stored on your phone: Chat history (last 100 messages) and AI memor
 'Your control: You can turn each feature off, delete single memories, or clear everything.',
 'Backup: DINZO backup text includes your AI chat and memory. Do not share it.',
 'Caution: Do not tell the AI passwords, OTPs or bank details. Answers can be wrong.'];
-function settings(refresh){
-  var o=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:320;overflow:auto;padding:22px','',document.body);
+function svg(d){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';}
+var IC={gear:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+brain:'<path d="M6 4h12v17l-6-4-6 4z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>'};
+function page(title,z,onBack){
+  var o=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:'+z+';overflow:auto;padding:16px','',document.body);
+  var h=mk('div','display:flex;align-items:center;gap:12px;margin-bottom:10px','',o);
+  mk('button','border:0;background:none;color:#fff;font-size:24px;padding:6px 10px 6px 0','←',h).onclick=function(){o.remove();if(onBack)onBack();};
+  mk('b','font-size:18px',title,h);
+  return mk('div','max-width:520px;margin:0 auto','',o);
+}
+function group(par,label){if(label)mk('div','color:#8d97aa;font-size:12px;margin:18px 6px 8px',label,par);return mk('div','background:#121826;border:1px solid #222b3d;border-radius:16px;overflow:hidden','',par);}
+function item(box,icon,title,sub,fn,color){
+  var b=mk('button','display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:'+(box.children.length?'1px solid #222b3d':'0')+';background:none;color:'+(color||'#e8ecf4')+';text-align:left;padding:14px;font-size:15px','',box);
+  if(icon){var i=mk('span','display:flex;color:'+(color||'#ff9f43'),'',b);i.innerHTML=svg(IC[icon]);}
+  var m=mk('span','flex:1;min-width:0','',b);mk('span','display:block',title,m);if(sub)mk('span','display:block;color:#8d97aa;font-size:12px;margin-top:2px',sub,m);
+  b.onclick=fn;return b;
+}
+function toggle(box,key,title,sub){
+  var b=item(box,'',title,sub,function(){var x=cfg();x[key]=!x[key];keep(SK,x);paint();});
+  var sw=mk('span','position:relative;width:42px;height:24px;border-radius:12px;flex:none','',b),dot=mk('span','position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s','',sw);
+  function paint(){var on=cfg()[key];sw.style.background=on?'#ff9f43':'#3a4357';dot.style.left=on?'21px':'3px';b.setAttribute('aria-pressed',on);}
+  b.setAttribute('role','switch');paint();
+}
+function policy(){
+  var c=page('Privacy Policy',340);
+  POLICY.forEach(function(t){var n=t.indexOf(':'),g1=group(c);g1.style.cssText+=';padding:14px;margin-top:10px';mk('div','font-weight:600;font-size:14px',t.slice(0,n),g1);mk('div','color:#aab3c5;font-size:13px;line-height:1.6;margin-top:4px',t.slice(n+2),g1);});
+}
+function memory(){
+  var c=page('AI Memory',340),list=mk('div','','',c);
   function draw(){
-    o.textContent='';var c=cfg();
-    mk('button',BT,'← Back',o).onclick=function(){o.remove();refresh();};
-    mk('h2','color:#ff9f43;margin:18px 0 6px','AI Privacy & Settings',o);
-    [['hist','Chat history save करें'],['mem','Memory (याद रखना)'],['send','पुरानी बातें AI server को भेजें'],['ctl','AI tasks/notes/alarm save करे और section खोले'],['voice','जवाब बोलकर सुनाए']].forEach(function(r){
-      var b=mk('button',BT+'display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:8px;text-align:left','',o);
-      mk('span','',r[1],b);mk('b','color:'+(c[r[0]]?'#4ade80':'#8d97aa'),c[r[0]]?'ON':'OFF',b);
-      b.onclick=function(){var x=cfg();x[r[0]]=!x[r[0]];keep(SK,x);draw();};
-    });
-    mk('h3','margin:22px 0 6px','AI Memory',o);
-    var m=g(MK,[]);if(!m.length)mk('p','color:#8d97aa','अभी कुछ याद नहीं। लिखें: याद रखो मेरा exam 5 जनवरी को है',o);
-    m.forEach(function(t,n){var row=mk('div','display:flex;gap:8px;align-items:center;margin-top:6px','',o);mk('span','flex:1;line-height:1.5',t,row);mk('button',BT,'✕',row).onclick=function(){var a=g(MK,[]);a.splice(n,1);keep(MK,a);draw();};});
-    [['Chat history मिटाएँ',CK],['सारी memory मिटाएँ',MK]].forEach(function(r){mk('button',BT+'width:100%;margin-top:10px;background:#7a2a2a',r[0],o).onclick=function(){if(confirm(r[0]+'?')){localStorage.removeItem(r[1]);draw();}};});
-    mk('h3','margin:22px 0 6px','DINZO AI Privacy Policy',o);
-    POLICY.forEach(function(t){mk('p','color:#aab3c5;line-height:1.6;font-size:14px',t,o);});
+    list.textContent='';var m=g(MK,[]);
+    if(!m.length){mk('p','color:#8d97aa;text-align:center;line-height:1.7;margin-top:40px','Nothing saved yet. Type "remember …" in chat.',list);return;}
+    var box=group(list);
+    m.forEach(function(t,n){item(box,'',t,'Tap to delete',function(){if(!confirm('Delete this memory?'))return;var a=g(MK,[]);a.splice(n,1);keep(MK,a);draw();});});
   }
   draw();
+}
+function prefs(refresh){
+  var c=page('AI Privacy & Settings',320,refresh);
+  var a=group(c,'Chat & memory');toggle(a,'hist','Chat history','Save conversations on this phone');toggle(a,'mem','Memory','Remember what you ask it to');item(a,'brain','Saved memory','View or delete',memory);
+  var b=group(c,'AI permissions');toggle(b,'ctl','App control','Tasks, notes, alarms and sections');toggle(b,'voice','Voice reply','Read answers aloud');
+  var p=group(c,'Privacy');toggle(p,'send','Share past context','Sends history to the AI server for better answers');item(p,'lock','Privacy Policy','How your data is used',policy);
+  var d=group(c,'Data');
+  [['Clear chat history',CK],['Clear all memory',MK]].forEach(function(r){item(d,'trash',r[0],'',function(){if(confirm(r[0]+'?'))localStorage.removeItem(r[1]);},'#ff7b7b');});
+}
+function settings(refresh){
+  var w=mk('div','position:fixed;inset:0;z-index:310;background:rgba(0,0,0,.5)','',document.body);
+  w.onclick=function(e){if(e.target===w)w.remove();};
+  var m=mk('div','position:absolute;top:72px;left:14px;width:260px;background:#121826;border:1px solid #2a3346;border-radius:16px;overflow:hidden;color:#fff','',w);
+  item(m,'gear','AI Privacy & Settings','',function(){w.remove();prefs(refresh);});
 }
 function open(){
   var o=mk('div','position:fixed;inset:0;background:#080b12;color:#fff;z-index:300;display:flex;flex-direction:column;padding:16px','',document.body);o.id='dai';
@@ -1816,14 +1847,14 @@ function open(){
     log.scrollTop=log.scrollHeight;return d;
   }
   function record(who,text){if(!cfg().hist)return;var a=g(CK,[]);a.push({r:who,t:text,at:Date.now()});keep(CK,a.slice(-100));}
-  function draw(){log.textContent='';var a=g(CK,[]);if(!a.length)bubble('ai','Hello! मैं DINZO AI हूँ। कुछ भी पूछें या बताएँ।');a.forEach(function(m){bubble(m.r,m.t);});}
+  function draw(){log.textContent='';var a=g(CK,[]);if(!a.length)bubble('ai',"Hello! I'm DINZO AI. Ask or tell me anything.");a.forEach(function(m){bubble(m.r,m.t);});}
   function say(text){if(cfg().voice&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}}
   function local(v){
     var c=cfg();if(!c.mem)return '';
-    if(/^(तुम्हें |तुझे |आपको )?(क्या[ -]क्या याद है|क्या याद है|kya[ -]?(kya )?yaad hai|what do you remember)[\s?।]*$/i.test(v)){var m=g(MK,[]);return m.length?'मुझे यह याद है:\n• '+m.join('\n• '):'अभी मुझे कुछ याद नहीं है।';}
+    if(/^(तुम्हें |तुझे |आपको )?(क्या[ -]क्या याद है|क्या याद है|kya[ -]?(kya )?yaad hai|what do you remember)[\s?।]*$/i.test(v)){var m=g(MK,[]);return m.length?'Here is what I remember:\n• '+m.join('\n• '):'I have nothing saved yet.';}
     var x=/^(?:याद रख(?:ो|ना|िए|ें)?|yaad rakh(?:o|na)?|remember)(?:\s+(?:कि|ki|that))?[\s:,-]+([\s\S]+)/i.exec(v);
     if(!x)return '';
-    var a=g(MK,[]);a.push(x[1].trim().slice(0,200));keep(MK,a.slice(-50));return '🧠 याद रख लिया: '+x[1].trim();
+    var a=g(MK,[]);a.push(x[1].trim().slice(0,200));keep(MK,a.slice(-50));return '🧠 Saved to memory: '+x[1].trim();
   }
   function send(){
     var v=t.value.trim();if(!v||go.disabled)return;t.value='';
