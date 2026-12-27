@@ -113,6 +113,66 @@ footer{text-align:center;color:#778397;margin:35px 0;font-size:12px}
 
 
 
+<style id="dz-home">
+body{background:#0B1020}
+body>p.small{display:none}
+h1#greet{display:block!important;font-size:26px;margin:0 0 16px;letter-spacing:-.3px}
+header{margin:6px 0 22px}
+header>#profileBtn,header .profile,header>button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;background:#151D30;border:1px solid #232E4A;color:#E8ECF5}
+#dz-today{display:block;width:100%;text-align:left;font:inherit;color:#fff;background:#151D30;border:1px solid #232E4A;border-radius:22px;padding:20px}
+#dz-today small{display:block;color:#93A0BC;font-size:13px}
+#dz-today b{display:block;font-size:34px;margin:10px 0 2px}
+#dz-today i{display:block;height:6px;border-radius:6px;background:#26314F;margin-top:14px;overflow:hidden}
+#dz-today u{display:block;height:100%;width:0;background:#F5B942;transition:width .5s}
+h1#greet~h3{font-size:0;margin:12px 0 0}
+.grid{gap:10px}
+.grid .card{order:8;grid-column:1/-1;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center;min-height:0;padding:14px;background:#111829;border:1px solid #1E2842;border-radius:14px}
+.grid .card .emoji{grid-row:span 2;margin:0;width:40px;height:40px;border-radius:12px;background:#1B2540;display:flex;align-items:center;justify-content:center}
+.grid .card p{margin-top:3px;color:#93A0BC}
+.grid .card.dz-main{grid-column:auto;display:block;padding:18px 14px;min-height:132px;background:#151D30;border-color:#232E4A;border-radius:18px}
+.grid .card.dz-main .emoji{margin-bottom:16px}
+.grid::before{content:"More";order:5;grid-column:1/-1;font-size:16px;font-weight:700;margin-top:14px}
+.grid .card svg{width:22px;height:22px;fill:none;stroke:#F5B942;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.grid .card:active,#dz-today:active{transform:scale(.98)}
+</style>
+<script>
+(function(){
+  var I={'Student Life':'<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',
+  'Fitness':'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+  'Daily Life':'<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 3 6M19 4l2 2"/>',
+  'DINZO AI':'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+  'Career':'<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',
+  'Finance':'<path d="M4 7h15v12H4zM4 7l11-3v3M15 13h4"/>',
+  'My Goals':'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  'Personal Space':'<path d="M6 4h12v16H6zM9 8h6M9 12h6"/>',
+  'Travel':'<circle cx="12" cy="10" r="3"/><path d="M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11z"/>',
+  'Interests':'<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>'};
+  var main=['Student Life','Fitness','Daily Life','DINZO AI'];
+  [].forEach.call(document.querySelectorAll('.grid .card'),function(c){
+    var t=(c.querySelector('b')||c).textContent,e=c.querySelector('.emoji');
+    for(var k in I)if(t.indexOf(k)>=0){
+      if(e)e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>';
+      var m=main.indexOf(k);if(m>=0){c.classList.add('dz-main');c.style.order=m+1;}
+    }
+  });
+  var h=document.getElementById('greet');if(!h)return;
+  function clean(){var t=h.textContent.replace(/\s*👋/,'');if(t!==h.textContent)h.textContent=t;}
+  new MutationObserver(clean).observe(h,{childList:true,characterData:true,subtree:true});clean();
+  var b=document.createElement('button');b.id='dz-today';b.innerHTML='<small></small><b></b><small></small><i><u></u></i>';
+  h.parentNode.insertBefore(b,h.nextSibling);
+  function draw(){
+    var g=parseInt(localStorage.getItem('dinzo_step_goal'),10)||6000,n=0;
+    try{n=JSON.parse(window.Native.stepsState()).steps||0;}catch(e){}
+    var s=b.querySelectorAll('small');
+    s[0].textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+    b.querySelector('b').textContent=n.toLocaleString('en-IN');
+    s[1].textContent='of '+g.toLocaleString('en-IN')+' steps today';
+    b.querySelector('u').style.width=Math.min(100,n/g*100)+'%';
+  }
+  b.onclick=function(){var p=[].filter.call(document.querySelectorAll('header *'),function(x){return x.textContent==='👣';})[0];if(p)p.click();};
+  draw();setInterval(function(){if(!document.hidden)draw();},5000);
+})();
+</script>
 </body>
 </html>
 <script>
