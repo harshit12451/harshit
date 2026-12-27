@@ -61,7 +61,7 @@ footer{text-align:center;color:#778397;margin:35px 0;font-size:12px}
 
 <div class="grid">
 <div class="card"><div class="emoji">⏰</div><b>Daily Life</b><p>Routine & Reminders</p></div>
-<div class="card"><div class="emoji">🏋️</div><b>Fitness</b><p>Gym & Running</p></div>
+<div class="card"><div class="emoji">🏋️</div><b>Fitness & Health</b><p>Gym, Running & Nutrition</p></div>
 <div class="card"><div class="emoji">📚</div><b>Student Life</b><p>Classes & Study</p></div>
 <div class="card"><div class="emoji">🚀</div><b>Career</b><p>Skills & Future</p></div>
 <div class="card"><div class="emoji">💰</div><b>Finance</b><p>Income & Expenses</p></div>
@@ -150,6 +150,7 @@ function checkRem(){
 setInterval(checkRem,15000);
 
 /* ================= DAILY LIFE ================= */
+window.waterUI=waterUI;
 function waterUI(p){
   var b=section(p,'💧 Water');
   var today=ds(new Date());
@@ -287,7 +288,7 @@ function remUI(p){
 function daily(p){
   var now=new Date();
   p.appendChild(el('p','margin-top:6px;color:#8a93a6;font-size:17px','📅 '+DAYS[now.getDay()]+', '+now.getDate()+' '+MONTHS[now.getMonth()]+' '+now.getFullYear()));
-  waterUI(p);habitsUI(p);routineUI(p);tasksUI(p);remUI(p);
+  habitsUI(p);routineUI(p);tasksUI(p);remUI(p);
 }
 
 /* ================= STUDENT LIFE ================= */
@@ -552,7 +553,7 @@ document.querySelectorAll('.card').forEach(function(old){
     if(title==='Daily Life'){daily(box);}
     else if(title==='Student Life'){student(box);}
     else if(title==='My Goals'){goalsUI(box);}
-      else if(title==='Fitness'){window.fitnessUI(box);}
+      else if(title==='Fitness & Health'){window.fitnessUI(box);}
         else if(title==='Travel'){window.travelUI(box);}
           else if(title==='Career'){window.careerUI(box);}
     else if(/note|diary/i.test(title)||raw.indexOf('📔')>-1){notesUI(box);}
@@ -1008,10 +1009,13 @@ function buildGym(p){
 var runHolder=null;
 window.fitnessUI=function(box){
   var tabs=el('div','display:flex;gap:10px;margin-top:16px');
-  var gymDiv=el('div'),bG,bR;
+  var gymDiv=el('div'),bG,bR,bH,healthDiv=el('div');
   if(!runHolder){runHolder=el('div');buildRun(runHolder);}
   var gymBuilt=false;
   function show(w){
+    healthDiv.style.display=w==='h'?'block':'none';
+    bH.style.background=w==='h'?'#ff9f43':'#1a2233';bH.style.color=w==='h'?'#000':'#fff';
+    if(w==='h')window.healthUI(healthDiv);
     gymDiv.style.display=w==='g'?'block':'none';
     runHolder.style.display=w==='r'?'block':'none';
     bG.style.background=w==='g'?'#ff9f43':'#1a2233';bG.style.color=w==='g'?'#000':'#fff';
@@ -1020,12 +1024,13 @@ window.fitnessUI=function(box){
     setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},300);
   }
   var tabCss='flex:1;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold';
-  bG=btn('🏋️ Gym',tabCss,function(){show('g');});
-  bR=btn('🏃 Running',tabCss,function(){show('r');});
+  bH=btn('Health',tabCss,function(){show('h');});tabs.appendChild(bH);
+  bG=btn('Gym',tabCss,function(){show('g');});
+  bR=btn('Running',tabCss,function(){show('r');});
   tabs.appendChild(bG);tabs.appendChild(bR);
-  box.appendChild(tabs);box.appendChild(gymDiv);box.appendChild(runHolder);
+  box.appendChild(tabs);box.appendChild(healthDiv);box.appendChild(gymDiv);box.appendChild(runHolder);
   box.appendChild(el('div','height:80px'));
-  show('r');
+  show('h');
 };
 })();
 </script>
@@ -2369,6 +2374,66 @@ window.dzFeed=function(){
     });
   }
   show(0);
+};
+})();
+</script>
+<script>
+(function(){
+function mk(tag,css,text,par){var e=document.createElement(tag);e.style.cssText=css;if(text!==undefined)e.textContent=text;if(par)par.appendChild(e);return e;}
+function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var CARD='background:linear-gradient(160deg,#151c2c,#10151f);border:1px solid #242d42;border-radius:20px;padding:18px;margin-top:14px;';
+var IN='width:100%;box-sizing:border-box;background:#0b0f18;border:1px solid #2a344b;border-radius:12px;color:#fff;font-size:17px;padding:12px;';
+function head(c,t){mk('div','font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#8d97aa;margin-bottom:10px',t,c);}
+function line(c,a,b){var r=mk('div','display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #222b3d;font-size:14px','',c);mk('span','color:#aab3c5',a,r);mk('b','text-align:right',b,r);}
+function bar(c,name,g,kcal,total,col){var w=mk('div','margin-top:12px','',c),r=mk('div','display:flex;justify-content:space-between;font-size:14px','',w);mk('span','',name,r);mk('b','',g+' g',r);var t=mk('div','height:8px;background:#222b3d;border-radius:4px;margin-top:6px;overflow:hidden','',w);mk('div','height:100%;border-radius:4px;background:'+col+';width:'+Math.round(kcal/total*100)+'%','',t);}
+window.healthUI=function(box){
+  box.textContent='';
+  var d=get('dinzo_health',{sex:'m',act:1});
+  var f=mk('div',CARD,'',box);head(f,'Your profile');
+  var g=mk('div','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px','',f),inp={};
+  [['age','Age'],['ht','Height (cm)'],['wt','Weight (kg)']].forEach(function(a){var w=mk('label','font-size:12px;color:#8d97aa','',g);mk('div','margin-bottom:6px',a[1],w);var i=mk('input',IN,undefined,w);i.type='number';i.inputMode='decimal';i.value=d[a[0]]||'';inp[a[0]]=i;});
+  function chips(key,list){var r=mk('div','display:flex;gap:8px;margin-top:10px','',f),all=[];list.forEach(function(a){var b=mk('button','flex:1;border-radius:10px;padding:10px 4px;font-size:13px;border:1px solid #2a344b',a[1],r);all.push([b,a[0]]);b.onclick=function(){d[key]=a[0];paint();};});function paint(){all.forEach(function(x){var on=d[key]===x[1];x[0].style.background=on?'#ff9f43':'transparent';x[0].style.color=on?'#000':'#fff';});}paint();}
+  chips('sex',[['m','Male'],['f','Female']]);chips('act',[[0,'Mostly sitting'],[1,'Active'],[2,'Very active']]);
+  mk('button','width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:#ff9f43;color:#000;font-weight:700;font-size:16px','Calculate my plan',f).onclick=function(){
+    var a=+inp.age.value,h=+inp.ht.value,w=+inp.wt.value;
+    if(!(a>=5&&a<=100&&h>=100&&h<=230&&w>=20&&w<=250)){alert('Please enter a valid age, height and weight.');return;}
+    d.age=a;d.ht=h;d.wt=w;put('dinzo_health',d);plan();
+  };
+  var out=mk('div','','',box),water=mk('div','margin-top:14px','',box);
+  if(window.waterUI)window.waterUI(water);
+  function plan(){
+    out.textContent='';
+    if(!d.age)return;
+    var a=d.age,h=d.ht/100,w=d.wt,m=d.sex==='m',bmi=w/(h*h);
+    if(a<18){var y=mk('div',CARD,'',out);head(y,'Healthy habits');line(y,'Active play or sport','60 min a day');line(y,'Sleep','8 to 10 hours');line(y,'Meals','Regular, do not skip');mk('p','color:#aab3c5;font-size:13px;line-height:1.6','Under 18, your body is still growing, so DINZO does not set calorie or weight targets. A doctor can guide you.',y);return;}
+    var lose=bmi>=23,gain=bmi<18.5;
+    var bmr=10*w+6.25*d.ht-5*a+(m?5:-161),tdee=bmr*[1.35,1.5,1.7][d.act];
+    var cal=Math.round(Math.max(tdee+(gain?350:bmi>=25?-500:lose?-300:0),bmr,m?1500:1300)/10)*10;
+    var ref=Math.min(w,25*h*h),pro=Math.round(ref*(lose||gain?1.6:[1,1.3,1.6][d.act])),fat=Math.round(cal*0.27/9),carb=Math.round((cal-pro*4-fat*9)/4);
+    var fib=Math.max(25,Math.round(cal*14/1000)),lit=Math.min(3.7,Math.max(2,ref*0.035+d.act*0.35)).toFixed(1);
+    var status=gain?'Underweight':bmi<23?'Healthy':bmi<25?'Overweight':'Obese range';
+    var hero=mk('div',CARD+'text-align:center','',out);head(hero,'Daily energy target');
+    var ring=mk('div','width:170px;height:170px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(#ff9f43 0 '+Math.min(100,Math.round(cal/tdee*100))+'%,#222b3d 0)','',hero);
+    var mid=mk('div','width:142px;height:142px;border-radius:50%;background:#121826;display:flex;flex-direction:column;justify-content:center','',ring);mk('div','font-size:32px;font-weight:800',String(cal),mid);mk('div','color:#8d97aa;font-size:12px','kcal / day',mid);
+    mk('div','margin-top:12px;font-size:14px;color:#aab3c5','BMI '+bmi.toFixed(1)+' · '+status+' · Goal: '+(gain?'Gain weight':lose?'Lose weight':'Stay fit'),hero);
+    var mc=mk('div',CARD,'',out);head(mc,'Macros');bar(mc,'Protein',pro,pro*4,cal,'#4ade80');bar(mc,'Carbohydrates',carb,carb*4,cal,'#60a5fa');bar(mc,'Fat',fat,fat*9,cal,'#fbbf24');line(mc,'Fibre',fib+' g');line(mc,'Water',lit+' L (about '+Math.round(lit*4)+' glasses)');
+    mk('p','color:#8d97aa;font-size:13px;line-height:1.6;margin-bottom:0','Protein sources: dal, chana, soya, paneer, curd, milk, eggs, chicken, fish.',mc);
+    var mn=mk('div',CARD,'',out);head(mn,'Minerals and vitamins');
+    [['Calcium','1000 mg'],['Iron',m?'19 mg':'29 mg'],['Magnesium',m?'440 mg':'370 mg'],['Zinc',m?'17 mg':'13 mg'],['Potassium','3500 mg'],['Sodium','under 2000 mg'],['Vitamin C',m?'80 mg':'65 mg'],['Vitamin D','600 IU'],['Vitamin B12','2.2 mcg']].forEach(function(x){line(mn,x[0],x[1]);});
+    var run=bmi>=30?['Brisk walk 30 to 45 min, 5 days','After 3 to 4 weeks: jog 1 min, walk 2 min']:lose?['Run and walk 25 to 35 min, 3 days','Brisk walk 30 min, 2 days']:gain?['Easy run 2 to 3 km, 2 days','Keep cardio light']:['Run 3 to 5 km, 3 days','One longer easy run a week'];
+    var rc=mk('div',CARD,'',out);head(rc,'Running and movement');line(rc,'Main',run[0]);line(rc,'Next',run[1]);line(rc,'Daily steps',bmi>=30?'6,000, build to 8,000':'8,000 to 10,000');line(rc,'Sleep','7 to 9 hours');
+    if(lose)line(rc,'Safe pace','0.25 to 0.5 kg loss a week');
+    var wk=mk('div',CARD,'',out);head(wk,'Weekly workout');
+    var soft=bmi>=30;
+    [['Mon','Push: '+(soft?'wall push-ups, shoulder press':'push-ups, bench, shoulder press')],['Tue','Cardio'],['Wed','Pull: rows, lat pulldown, curls'],['Thu','Cardio and core: plank'],['Fri','Legs: '+(soft?'chair squats, leg press':'squats, lunges, leg press')],['Sat',gain?'Full body, light':'Cardio'],['Sun','Rest and stretch']].forEach(function(x){line(wk,x[0],x[1]);});
+    mk('button','width:100%;margin-top:14px;padding:14px;border:1px solid #ff9f43;border-radius:14px;background:none;color:#ff9f43;font-size:15px','Share targets with DINZO AI',out).onclick=function(){
+      var list=get('dinzo_ai_mem',[]).filter(function(x){return x.indexOf('My daily targets')!==0;});
+      list.push('My daily targets: '+cal+' kcal, protein '+pro+' g, water '+lit+' L, weight '+w+' kg');put('dinzo_ai_mem',list);alert('Saved to DINZO AI memory.');
+    };
+    mk('p','color:#6b7384;font-size:12px;line-height:1.6','General estimates for healthy adults, not medical advice. See a doctor before starting if you have a health condition, are pregnant, or have pain or dizziness.',out);
+  }
+  plan();
 };
 })();
 </script>
