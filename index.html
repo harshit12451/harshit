@@ -3,6 +3,45 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){
+  /* 1. No request waits forever: stop after 45 seconds */
+  var f=window.fetch;
+  if(f&&window.AbortController)window.fetch=function(u,o){
+    if(!/^https?:/i.test(String(u&&u.url||u))||(o&&o.signal))return f.apply(this,arguments);
+    var c=new AbortController(),n={};for(var k in o)n[k]=o[k];n.signal=c.signal;
+    setTimeout(function(){c.abort();},45000);
+    return f.call(this,u,n);
+  };
+  function ready(fn){if(document.body)fn();else document.addEventListener('DOMContentLoaded',fn);}
+  /* 2. In-app message box instead of the browser popup (kept until OK, even after a reload) */
+  var K='dz_msgs',open=false,q=[];
+  try{q=JSON.parse(sessionStorage.getItem(K))||[];}catch(e){}
+  function keep(){try{sessionStorage.setItem(K,JSON.stringify(q));}catch(e){}}
+  function next(){
+    if(open||!q.length)return;open=true;
+    var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(3,5,10,.72);display:flex;align-items:center;justify-content:center;padding:22px;z-index:2147483647';
+    d.innerHTML='<div role="alertdialog" style="width:100%;max-width:340px;background:#141b2b;border:1px solid #27324a;border-radius:18px;padding:22px;color:#fff;font:15px/1.5 Roboto,sans-serif"><div style="max-height:50vh;overflow:auto;white-space:pre-wrap"></div><button style="margin-top:18px;width:100%;padding:13px;border:0;border-radius:12px;background:#ff9f43;color:#14100a;font-weight:700;font-size:15px">OK</button></div>';
+    d.firstChild.firstChild.textContent=q[0];
+    d.querySelector('button').onclick=function(){d.remove();q.shift();keep();open=false;next();};
+    document.body.appendChild(d);
+  }
+  window.alert=function(m){q.push(String(m));keep();ready(next);};
+  ready(next);
+  /* 3. No internet message */
+  var bar;
+  function net(){
+    if(navigator.onLine){if(bar){bar.remove();bar=null;}return;}
+    if(bar)return;
+    bar=document.createElement('div');bar.textContent='No internet connection';
+    bar.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483646;background:#3a1d22;color:#ffd5d5;border-radius:12px;padding:10px;text-align:center;font:13px Roboto,sans-serif;pointer-events:none';
+    document.body.appendChild(bar);
+  }
+  window.addEventListener('online',function(){ready(net);});
+  window.addEventListener('offline',function(){ready(net);});
+  ready(net);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DINZO</title>
 <style>
