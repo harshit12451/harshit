@@ -2467,20 +2467,17 @@ window.dzPlanShare=function(p){
   [['Protein',p.pro+' g'],['Carbohydrates',p.carb+' g'],['Fat',p.fat+' g'],['Water',p.water+' L']].forEach(function(a,i){var y=720+i*130;c.fillStyle='#2a344b';c.fillRect(90,y-70,900,2);t(a[0],90,y,44,'500','#aab3c5');t(a[1],990,y,52,'700','#fff','right');});
   var x=sheet('Share my plan','');
   cv.style.cssText='display:block;width:62%;margin:8px auto 0;border-radius:18px';x.card.appendChild(cv);
-  function file(cb){cv.toBlob(function(b){cb(new File([b],'dinzo-plan.png',{type:'image/png'}));},'image/png');}
+  function image(save){
+    cv.toBlob(function(b){
+      var name='dinzo-plan-'+Date.now()+'.png',file=window.File?new File([b],name,{type:'image/png'}):null;
+      if(!save&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){});return;}
+      if(window.Native){if(!Native.shareImage){window.alert('Please update the DINZO app to share images.');return;}var fr=new FileReader();fr.onload=function(){Native.shareImage(fr.result.split(',')[1],!save);};fr.readAsDataURL(b);return;}
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    },'image/png');
+  }
   var r=x.row();
-  mk('button',BT+'background:#ff9f43;color:#000','Share',r).onclick=function(){
-    file(function(f){
-      var text='My DINZO daily plan: '+p.cal+' kcal, protein '+p.pro+' g, water '+p.water+' L';
-      if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
-      else if(navigator.share)navigator.share({text:text}).catch(function(){});
-      else window.alert('Direct sharing works in Chrome. The DINZO app needs an update for it.');
-    });
-  };
-  mk('button',BT,'Save image',r).onclick=function(){
-    if(window.Native){window.alert('Saving images works in Chrome. The DINZO app needs an update for it.');return;}
-    file(function(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();});
-  };
+  mk('button',BT+'background:#ff9f43;color:#000','Share',r).onclick=function(){image(false);};
+  mk('button',BT,'Save image',r).onclick=function(){image(true);};
   var r2=x.row();
   mk('button',BT,'Tell DINZO AI',r2).onclick=function(){
     var l;try{l=JSON.parse(localStorage.getItem('dinzo_ai_mem'))||[];}catch(e){l=[];}
