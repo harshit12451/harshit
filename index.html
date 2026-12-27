@@ -754,7 +754,6 @@ function buildRun(p){
   var btnRow=el('div','display:flex;gap:10px;margin-top:6px');p.appendChild(btnRow);
   var noteEl=el('p','color:#ff9f43;font-size:14px;margin-top:10px');p.appendChild(noteEl);
   var splitBox=el('div');p.appendChild(splitBox);
-  p.appendChild(btn('Community feed','width:100%;margin-top:22px;padding:15px;border:1px solid #ff5a1f;border-radius:14px;background:none;color:#ff5a1f;font-size:16px;font-weight:600',function(){window.dzFeed();}));
   p.appendChild(el('h3','margin:28px 0 10px;color:#ff9f43','📜 My runs'));
   var hList=el('div');p.appendChild(hList);
   p.appendChild(el('p','color:#6b7488;font-size:13px;margin-top:14px','Keep the screen on and this page open while running. Internet is needed for the map and road names.'));
@@ -2287,7 +2286,7 @@ function image(cv,save){
   cv.toBlob(function(b){
     var name='dinzo-run-'+Date.now()+'.png',file=window.File?new File([b],name,{type:'image/png'}):null;
     if(!save&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){});return;}
-    if(window.Native){alert('Image sharing needs an app update. Please use DINZO in Chrome for now.');return;}
+    if(window.Native){if(!Native.shareImage){alert('Please update the DINZO app to share images.');return;}var fr=new FileReader();fr.onload=function(){Native.shareImage(fr.result.split(',')[1],!save);};fr.readAsDataURL(b);return;}
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
   },'image/png');
 }
@@ -2326,8 +2325,6 @@ window.dzShare=function(r){
     var old=get('dinzo_posts',[]).filter(function(q){return q.id===r.id;})[0];if(old){alert('This run is already posted. Manage it in Community > My posts.');return;}
     (pub?publish(x):Promise.resolve()).then(function(){savePost(x);alert(pub?'Posted to Community.':'Saved privately.');}).catch(function(){});
   }
-  var b=row();mk('button',BT+'flex:1','Post privately',b).onclick=function(){post(false);};
-  mk('button',BT+'flex:1','Post publicly',b).onclick=function(){post(true);};
 };
 function card(par,d,mine){
   var k=mk('div','background:#17181d;border-radius:18px;padding:16px;margin-bottom:14px','',par);
