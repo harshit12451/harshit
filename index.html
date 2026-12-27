@@ -2504,7 +2504,15 @@ function open(){
   document.body.appendChild(o);
   var q=function(c){return o.querySelector(c);},lines=o.querySelectorAll('line'),note='';
   q('button').onclick=function(){o.remove();};
-  q('.gb').onclick=function(){var v=parseInt(prompt('Daily step goal',goal()),10);if(v>=500&&v<=100000){localStorage.setItem('dinzo_step_goal',v);draw();}};
+  q('.gb').onclick=function(){
+    var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(3,5,10,.72);display:flex;align-items:flex-start;justify-content:center;padding:14vh 22px 0;z-index:2';
+    d.innerHTML='<div role="dialog" aria-label="Daily step goal" style="width:100%;max-width:340px;background:#141b2b;border:1px solid #27324a;border-radius:18px;padding:22px;text-align:left"><div style="font-size:18px;font-weight:700">Daily step goal</div><input type="number" inputmode="numeric" style="width:100%;box-sizing:border-box;margin-top:16px;padding:14px;border-radius:12px;border:1px solid #333c52;background:#0b101c;color:#fff;font-size:26px;font-weight:700;outline:none"><div class="gs-p" style="display:flex;gap:8px;margin-top:12px"></div><div class="gs-e" style="min-height:18px;margin-top:8px;font-size:13px;color:#ff7b7b"></div><div style="display:flex;gap:10px;margin-top:8px"><button class="gs-c" style="flex:1;padding:13px;border-radius:12px;border:1px solid #333c52;background:none;color:#cfd6e4;font-size:15px">Cancel</button><button class="gs-s" style="flex:1;padding:13px;border-radius:12px;border:0;background:#ff9f43;color:#14100a;font-weight:700;font-size:15px">Save</button></div></div>';
+    var i=d.querySelector('input');i.value=goal();
+    [4000,6000,8000,10000].forEach(function(n){var c=document.createElement('button');c.textContent=n.toLocaleString('en-IN');c.style.cssText='flex:1;padding:8px 0;border-radius:10px;border:1px solid #27324a;background:none;color:#aab3c5;font-size:13px';c.onclick=function(){i.value=n;};d.querySelector('.gs-p').appendChild(c);});
+    d.querySelector('.gs-c').onclick=function(){d.remove();};
+    d.querySelector('.gs-s').onclick=function(){var v=parseInt(i.value,10);if(!(v>=500&&v<=100000)){d.querySelector('.gs-e').textContent='Enter a number from 500 to 1,00,000.';return;}localStorage.setItem('dinzo_step_goal',v);d.remove();draw();};
+    o.appendChild(d);
+  };
   q('.go').onclick=function(){
     if(!(window.Native&&Native.startSteps)){note='Please update the DINZO app to count steps.';draw();return;}
     var r=Native.startSteps();note=r==='nosensor'?'This phone has no step sensor.':r==='perm'?'Allow “Physical activity”, then tap Start again.':'';draw();
