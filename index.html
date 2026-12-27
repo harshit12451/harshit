@@ -1821,7 +1821,7 @@ function memory(){
     list.textContent='';var m=g(MK,[]);
     if(!m.length){mk('p','color:#8d97aa;text-align:center;line-height:1.7;margin-top:40px','Nothing saved yet. Type "remember …" in chat.',list);return;}
     var box=group(list);
-    m.forEach(function(t,n){item(box,'',t,'Tap to delete',function(){if(!confirm('Delete this memory?'))return;var a=g(MK,[]);a.splice(n,1);keep(MK,a);draw();});});
+    m.forEach(function(t,n){item(box,'',t,'Tap to delete',async function(){if(!(await window.dzConfirm('Delete this memory?')))return;var a=g(MK,[]);a.splice(n,1);keep(MK,a);draw();});});
   }
   draw();
 }
@@ -1831,7 +1831,7 @@ function prefs(refresh){
   var b=group(c,'AI permissions');toggle(b,'ctl','App control','Tasks, notes, alarms and sections');toggle(b,'voice','Voice reply','Read answers aloud');
   var p=group(c,'Privacy');toggle(p,'send','Share past context','Sends history to the AI server for better answers');item(p,'lock','Privacy Policy','How your data is used',policy);
   var d=group(c,'Data');
-  [['Clear chat history',CK],['Clear all memory',MK]].forEach(function(r){item(d,'trash',r[0],'',function(){if(confirm(r[0]+'?'))localStorage.removeItem(r[1]);},'#ff7b7b');});
+  [['Clear chat history',CK],['Clear all memory',MK]].forEach(function(r){item(d,'trash',r[0],'',async function(){if((await window.dzConfirm(r[0]+'?')))localStorage.removeItem(r[1]);},'#ff7b7b');});
 }
 function fem(x){
   return String(x||'')
@@ -2059,18 +2059,18 @@ function open(){
   f.onchange=function(){var file=f.files[0];if(!file)return;var i=new Image(),u=URL.createObjectURL(file);i.onload=function(){var v=document.createElement('canvas'),d=Math.min(i.width,i.height);v.width=v.height=200;v.getContext('2d').drawImage(i,(i.width-d)/2,(i.height-d)/2,d,d,0,0,200,200);localStorage.setItem('dinzo_photo',v.toDataURL('image/jpeg',.85));URL.revokeObjectURL(u);refresh();open();};i.src=u;};
   var who=el('div','min-width:0','',top);
   var nm=el('div','font-weight:600;font-size:16px',(g('dinzo_owner')||'Add your name')+'  ✎',who);
-  nm.onclick=function(){var n=prompt('Your name',g('dinzo_owner'));if(n!==null){localStorage.setItem('dinzo_owner',n.trim().slice(0,30));refresh();open();}};
+  nm.onclick=async function(){var n=(await window.dzPrompt('Your name',g('dinzo_owner')));if(n!==null){localStorage.setItem('dinzo_owner',n.trim().slice(0,30));refresh();open();}};
   el('div','color:#8d97aa;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap',g('dinzo_user'),who);
   function row(path,text,fn,color){var b=el('button','display:flex;gap:11px;align-items:center;width:100%;border:0;background:none;color:'+(color||'#e8ecf4')+';font-size:14px;text-align:left;padding:11px 4px','',c);b.innerHTML=ic(path);el('span','',text,b);b.onclick=fn;return b;}
   var light=g('dinzo_theme')==='light';
   row('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>','Theme: '+(light?'Light':'Dark'),function(){localStorage.setItem('dinzo_theme',light?'dark':'light');document.documentElement.classList.toggle('light',!light);open();});
   if(window.dinzoTones)row('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>','Alarm tones',function(){close();dinzoTones();});
   row('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>','Copy backup',function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&!/key|gemini/i.test(k))o[k]=localStorage.getItem(k);}var t=el('textarea','position:fixed;opacity:0','',document.body);t.value=JSON.stringify(o);t.select();document.execCommand('copy');t.remove();alert('Backup copied.');});
-  row('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>','Restore backup',function(){var t=prompt('Paste your backup text');if(!t)return;try{var o=JSON.parse(t);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});location.reload();}catch(e){alert('This backup text is not valid.');}});
+  row('<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>','Restore backup',async function(){var t=(await window.dzPrompt('Paste your backup text'));if(!t)return;try{var o=JSON.parse(t);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});location.reload();}catch(e){alert('This backup text is not valid.');}});
   row('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>','My payments',function(){alert('Payments are coming soon.');});
   row('<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>','Terms & Conditions',function(){doc('Terms & Conditions');});
   row('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>','Privacy Policy',function(){doc('Privacy Policy');});
-  row('<path d="M10 17l5-5-5-5M15 12H3M15 4h5v16h-5"/>','Sign out',function(){if(confirm('Sign out of DINZO?')){localStorage.removeItem('dinzo_user');location.reload();}},'#ff7b7b');
+  row('<path d="M10 17l5-5-5-5M15 12H3M15 4h5v16h-5"/>','Sign out',async function(){if((await window.dzConfirm('Sign out of DINZO?'))){localStorage.removeItem('dinzo_user');location.reload();}},'#ff7b7b');
 }
 pb.onclick=open;refresh();
 })();
@@ -2220,12 +2220,12 @@ function folder(name,list,done){
   var o=screen(290);
   el('button','border:0;background:none;color:#ff9f43;font-size:16px','← Back',o).onclick=function(){o.remove();done();};
   el('h2','margin:10px 0',name,o);
-  el('button',btnCss,'✎ Rename place',o).onclick=function(){var n=prompt('Place name',name);if(!n)return;db(function(d){var t=d.transaction('p','readwrite');list.forEach(function(x){x.city=n.slice(0,30);t.objectStore('p').put(x);});t.oncomplete=function(){o.remove();done();};});};
+  el('button',btnCss,'✎ Rename place',o).onclick=async function(){var n=(await window.dzPrompt('Place name',name));if(!n)return;db(function(d){var t=d.transaction('p','readwrite');list.forEach(function(x){x.city=n.slice(0,30);t.objectStore('p').put(x);});t.oncomplete=function(){o.remove();done();};});};
   var g=el('div','display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px','',o);
   list.forEach(function(x){var i=el('img','width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px','',g);i.src=x.img;i.onclick=function(){
     var f=screen(295);var big=el('img','width:100%;border-radius:14px','',f);big.src=x.img;el('p','color:#929caf',x.time||'',f);
     el('button',btnCss,'← Back',f).onclick=function(){f.remove();};
-    el('button',btnCss+';margin-left:10px;background:#7a2a2a','Delete',f).onclick=function(){if(!confirm('Delete this photo?'))return;db(function(d){var t=d.transaction('p','readwrite');t.objectStore('p').delete(x.id);t.oncomplete=function(){f.remove();i.remove();list.splice(list.indexOf(x),1);};});};
+    el('button',btnCss+';margin-left:10px;background:#7a2a2a','Delete',f).onclick=async function(){if(!(await window.dzConfirm('Delete this photo?')))return;db(function(d){var t=d.transaction('p','readwrite');t.objectStore('p').delete(x.id);t.oncomplete=function(){f.remove();i.remove();list.splice(list.indexOf(x),1);};});};
   };});
 }
 [].forEach.call(document.querySelectorAll('.card'),function(c){if(/Travel/.test(c.textContent)){var w=document.createTreeWalker(c,4),n;while(n=w.nextNode()){if(n.nodeValue.trim()==='Travel')n.nodeValue='Travel Memories';else if(n.nodeValue.indexOf('✈')>=0)n.nodeValue='📸';}}});
@@ -2305,8 +2305,8 @@ function api(path,body){
   .then(function(r){if(!r.ok)throw 0;return r.json();});
 }
 function offline(){alert('Community is not reachable. Check your internet, or the feed server is not set up yet.');}
-function publish(post){
-  if(!confirm('Post publicly? Everyone using DINZO can see your name, distance, pace, time and route shape. The first and last 200 m are hidden.'))return Promise.reject();
+async function publish(post){
+  if(!(await window.dzConfirm('Post publicly? Everyone using DINZO can see your name, distance, pace, time and route shape. The first and last 200 m are hidden.')))return Promise.reject();
   return api('/post',{name:me(),t0:post.t0,dist:post.dist,sec:post.sec,pts:shape(post.raw,true)}).then(function(j){post.sid=j.id;},function(){offline();throw 0;});
 }
 function savePost(post){var a=get('dinzo_posts',[]).filter(function(x){return x.id!==post.id;});a.push(post);a.sort(function(x,y){return y.t0-x.t0;});put('dinzo_posts',a);}
@@ -2352,7 +2352,7 @@ function community(box,d){
     mk('button',BT+'background:'+OR,'Send',f).onclick=function(){var v=i.value.trim();if(v)api('/comment',{id:d.id,name:me(),text:v}).then(redraw,offline);};
   });
   act(bar,SHARE,'Share',function(){window.dzShare({id:d.t0,t0:d.t0,dist:d.dist,sec:d.sec,pts:d.pts.map(function(a){return [-a[1]/1e6,a[0]/1e6];})});});
-  if(!d.mine)mk('button','border:0;background:none;color:#6b7080;font-size:12px;margin-top:8px','Report',k).onclick=function(){if(confirm('Report this post?'))api('/report',{id:d.id}).then(function(){k.remove();},offline);};
+  if(!d.mine)mk('button','border:0;background:none;color:#6b7080;font-size:12px;margin-top:8px','Report',k).onclick=async function(){if((await window.dzConfirm('Report this post?')))api('/report',{id:d.id}).then(function(){k.remove();},offline);};
 }
 window.dzFeed=function(){
   var c=screen('Community',390),tabs=mk('div','display:flex;gap:8px;margin-bottom:14px','',c),box=mk('div','','',c),cur=0;
@@ -2367,8 +2367,8 @@ window.dzFeed=function(){
       mk('button',BT+'flex:1',x.sid?'Public · Make private':'Private · Make public',row).onclick=function(){
         (x.sid?api('/delete',{id:x.sid}).then(function(){delete x.sid;},function(){offline();throw 0;}):publish(x)).then(function(){savePost(x);show(1);}).catch(function(){});
       };
-      mk('button',BT+'color:#ff7b7b','Delete',row).onclick=function(){
-        if(!confirm('Delete this post?'))return;
+      mk('button',BT+'color:#ff7b7b','Delete',row).onclick=async function(){
+        if(!(await window.dzConfirm('Delete this post?')))return;
         (x.sid?api('/delete',{id:x.sid}):Promise.resolve()).then(function(){put('dinzo_posts',get('dinzo_posts',[]).filter(function(q){return q.id!==x.id;}));show(1);},offline);
       };
     });
@@ -2427,13 +2427,71 @@ window.healthUI=function(box){
     var wk=mk('div',CARD,'',out);head(wk,'Weekly workout');
     var soft=bmi>=30;
     [['Mon','Push: '+(soft?'wall push-ups, shoulder press':'push-ups, bench, shoulder press')],['Tue','Cardio'],['Wed','Pull: rows, lat pulldown, curls'],['Thu','Cardio and core: plank'],['Fri','Legs: '+(soft?'chair squats, leg press':'squats, lunges, leg press')],['Sat',gain?'Full body, light':'Cardio'],['Sun','Rest and stretch']].forEach(function(x){line(wk,x[0],x[1]);});
-    mk('button','width:100%;margin-top:14px;padding:14px;border:1px solid #ff9f43;border-radius:14px;background:none;color:#ff9f43;font-size:15px','Share targets with DINZO AI',out).onclick=function(){
-      var list=get('dinzo_ai_mem',[]).filter(function(x){return x.indexOf('My daily targets')!==0;});
-      list.push('My daily targets: '+cal+' kcal, protein '+pro+' g, water '+lit+' L, weight '+w+' kg');put('dinzo_ai_mem',list);alert('Saved to DINZO AI memory.');
+    mk('button','width:100%;margin-top:14px;padding:14px;border:1px solid #ff9f43;border-radius:14px;background:none;color:#ff9f43;font-size:15px','Share my plan',out).onclick=function(){
+      window.dzPlanShare({cal:cal,pro:pro,carb:carb,fat:fat,water:lit,wt:w});
     };
     mk('p','color:#6b7384;font-size:12px;line-height:1.6','General estimates for healthy adults, not medical advice. See a doctor before starting if you have a health condition, are pregnant, or have pain or dizziness.',out);
   }
   plan();
+};
+})();
+</script>
+<script>
+(function(){
+function mk(tag,css,text,par){var e=document.createElement(tag);e.style.cssText=css;if(text!==undefined)e.textContent=text;if(par)par.appendChild(e);return e;}
+var BT='flex:1;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:600;color:#fff;background:#252d40;';
+function sheet(title,text){
+  var w=mk('div','position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;font-family:Roboto,system-ui,sans-serif','',document.body);
+  var c=mk('div','width:100%;max-height:92%;overflow:auto;box-sizing:border-box;background:#141a27;border-radius:24px 24px 0 0;padding:12px 20px 22px;color:#fff','',w);
+  mk('div','width:40px;height:4px;border-radius:2px;background:#3a4357;margin:0 auto 16px','',c);
+  if(title)mk('div','font-size:19px;font-weight:700;margin-bottom:6px',title,c);
+  if(text)mk('div','color:#aab3c5;font-size:15px;line-height:1.6;white-space:pre-wrap',text,c);
+  return {wrap:w,card:c,row:function(){return mk('div','display:flex;gap:10px;margin-top:16px','',c);},close:function(){w.remove();}};
+}
+function ask(title,text,ok,input){
+  return new Promise(function(done){
+    var x=sheet(title,text),i;
+    if(input!==undefined){i=mk('input','width:100%;box-sizing:border-box;margin-top:12px;background:#0b0f18;border:1px solid #2a344b;border-radius:12px;color:#fff;font-size:16px;padding:14px','',x.card);i.value=input;}
+    var r=x.row();
+    function end(v){x.close();done(v);}
+    mk('button',BT,'Cancel',r).onclick=function(){end(i?null:false);};
+    mk('button',BT+'background:#ff9f43;color:#000',ok,r).onclick=function(){end(i?i.value:true);};
+  });
+}
+window.dzConfirm=function(m){return ask('Please confirm',String(m),'Continue');};
+window.dzPrompt=function(m,v){return ask(String(m),'','Save',v||'');};
+window.alert=function(m){var x=sheet('',String(m));mk('button',BT+'background:#ff9f43;color:#000','OK',x.row()).onclick=x.close;};
+window.dzPlanShare=function(p){
+  var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;var c=cv.getContext('2d');
+  var g=c.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#1b2336');g.addColorStop(1,'#080b12');c.fillStyle=g;c.fillRect(0,0,1080,1350);
+  function t(v,x,y,size,w,col,al){c.fillStyle=col||'#fff';c.font=w+' '+size+'px Roboto,system-ui,sans-serif';c.textAlign=al||'left';c.fillText(v,x,y);}
+  t('DINZO',90,150,66,'italic 900');c.fillStyle='#ff9f43';c.fillRect(90,172,120,8);
+  t('MY DAILY PLAN',90,300,36,'600','#8d97aa');t(String(p.cal),90,500,190,'800');t('calories a day',96,570,40,'500','#ff9f43');
+  [['Protein',p.pro+' g'],['Carbohydrates',p.carb+' g'],['Fat',p.fat+' g'],['Water',p.water+' L']].forEach(function(a,i){var y=720+i*130;c.fillStyle='#2a344b';c.fillRect(90,y-70,900,2);t(a[0],90,y,44,'500','#aab3c5');t(a[1],990,y,52,'700','#fff','right');});
+  var x=sheet('Share my plan','');
+  cv.style.cssText='display:block;width:62%;margin:8px auto 0;border-radius:18px';x.card.appendChild(cv);
+  function file(cb){cv.toBlob(function(b){cb(new File([b],'dinzo-plan.png',{type:'image/png'}));},'image/png');}
+  var r=x.row();
+  mk('button',BT+'background:#ff9f43;color:#000','Share',r).onclick=function(){
+    file(function(f){
+      var text='My DINZO daily plan: '+p.cal+' kcal, protein '+p.pro+' g, water '+p.water+' L';
+      if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
+      else if(navigator.share)navigator.share({text:text}).catch(function(){});
+      else window.alert('Direct sharing works in Chrome. The DINZO app needs an update for it.');
+    });
+  };
+  mk('button',BT,'Save image',r).onclick=function(){
+    if(window.Native){window.alert('Saving images works in Chrome. The DINZO app needs an update for it.');return;}
+    file(function(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();});
+  };
+  var r2=x.row();
+  mk('button',BT,'Tell DINZO AI',r2).onclick=function(){
+    var l;try{l=JSON.parse(localStorage.getItem('dinzo_ai_mem'))||[];}catch(e){l=[];}
+    l=l.filter(function(v){return v.indexOf('My daily targets')!==0;});
+    l.push('My daily targets: '+p.cal+' kcal, protein '+p.pro+' g, water '+p.water+' L, weight '+p.wt+' kg');
+    localStorage.setItem('dinzo_ai_mem',JSON.stringify(l));this.textContent='Saved to AI memory';
+  };
+  mk('button',BT,'Close',r2).onclick=x.close;
 };
 })();
 </script>
