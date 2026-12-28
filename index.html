@@ -270,7 +270,7 @@ function waterUI(p){
   function draw(){
     b.innerHTML='';
     var r=row();
-    r.appendChild(el('span','flex:1;font-size:18px',wd.n+' / 8 glasses'));
+    r.appendChild(el('span','flex:1;font-size:18px',wd.n+' / '+load('dinzo_water_target',8)+' glasses'));
     r.appendChild(btn('−',smCss,function(){if(wd.n>0){wd.n--;}save('mylife_water',wd);draw();}));
     r.appendChild(btn('+',smCss+';background:#a855f7;color:#000',function(){wd.n++;save('mylife_water',wd);draw();}));
     b.appendChild(r);
@@ -1149,7 +1149,7 @@ window.fitnessUI=function(box){
     runHolder.style.display=w==='r'?'block':'none';
     bG.style.background=w==='g'?'#a855f7':'#1d0c42';bG.style.color=w==='g'?'#000':'#fff';
     bR.style.background=w==='r'?'#a855f7':'#1d0c42';bR.style.color=w==='r'?'#000':'#fff';
-    if(w==='g'&&!gymBuilt){gymBuilt=true;buildGym(gymDiv);}
+    if(w==='g'&&!gymBuilt){gymBuilt=true;window.dzGym(gymDiv);}
     setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},300);
   }
   var tabCss='flex:1;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold';
@@ -2835,3 +2835,153 @@ window.healthUI=function(box){
   view(v1);
 };
 })();</script>
+<style>
+.gym,.gover{color:#fff}.gdash{font-size:21px;font-weight:800;margin:18px 0 10px}
+.gstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gstats>div,.gcard{padding:14px;border:1px solid #5b21b6;border-radius:18px;background:#150733}.gstats span,.gstats small{display:block;font-size:11px;color:#c4a8ff}.gstats b{display:block;font-size:24px;margin:4px 0}
+.gcard{margin-top:14px}.gtitle{font-weight:700;font-size:16px;margin-bottom:8px}.gsub{font-size:12px;color:#c4a8ff;margin:12px 0 6px}.gnote,.gempty{font-size:13px;color:#b9a6e8;line-height:1.6;margin:8px 0}.gempty{text-align:center;padding:12px 0}
+.gym button,.gover button,.grest button{font:inherit;font-size:13px;color:#fff;background:#24104f;border:1px solid #5b21b6;border-radius:12px;padding:10px 12px;margin-top:6px}
+.gym button.on,.gover button.on{background:#7c22e8}
+.gym button.gmain,.gover button.gmain{display:block;width:100%;margin-top:14px;padding:15px;font-size:16px;font-weight:700;border-radius:26px;background:linear-gradient(90deg,#6d18d9,#a63bff)}.gover button.red{background:#4a1030;border-color:#a3305f}
+.gym button.glink,.gover button.glink{background:none;border:0;color:#c084fc;padding:6px 0}
+.gym button.grow{display:block;width:100%;text-align:left}.grow small{display:block;color:#b9a6e8;margin-top:4px}
+.gi{display:block;width:100%;min-width:0;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #4c1d95;background:#1d0c42;color:#fff;font-size:16px;color-scheme:dark}.gi:disabled{opacity:.35}
+.gchips{display:flex;gap:6px;margin-top:6px}.gchips button{flex:1;min-width:0;padding:10px 4px!important}.gchips.wrap{flex-wrap:wrap}.gchips.wrap button{flex:0 0 auto;padding:9px 12px!important}
+.gchart{display:flex;align-items:flex-end;gap:4px;height:108px}.gchart>div{flex:1;min-width:0;text-align:center;font-size:9px;color:#c4a8ff}.gchart i{display:block;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(#c084fc,#6d18d9)}.gchart em{font-style:normal;display:block}
+.gline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #35196e;font-size:13px}.gline small{display:block;color:#9d8bc8}.gline b{text-align:right}
+.ggoal{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:13px;margin-top:10px}.ggoal u{display:block;width:100%;height:9px;border-radius:9px;background:#2a1160;margin-top:6px;overflow:hidden}.ggoal i{display:block;height:100%;background:#a855f7}
+.gover{position:fixed;inset:0;z-index:200;overflow:auto;background:#07030f;padding:16px 16px 40px}.ghead{display:flex;align-items:center;gap:12px}.ghead h2{font-size:19px}
+.gset{display:flex;gap:8px;align-items:center}.gset button{margin-top:8px}
+.grest{position:fixed;left:14px;right:14px;top:10px;z-index:640;display:flex;justify-content:space-between;align-items:center;padding:8px 16px;border-radius:16px;background:#4c1d95;color:#fff;box-shadow:0 0 18px #8b3cff}.grest button{margin:0}
+</style>
+<script>
+(function(){
+function $(c,h,par,tag){var e=document.createElement(tag||'div');if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(par)par.appendChild(e);return e;}
+function B(t,par,fn,c){var b=$(c||'gb',t,par,'button');b.type='button';b.onclick=fn;return b;}
+function inp(par,type,ph,val){var i=$('gi',undefined,par,'input');i.type=type;i.placeholder=ph||'';if(val!==undefined)i.value=val;if(type==='number'){i.min=0;i.inputMode='decimal';}return i;}
+function sel(par,list,val){var s=$('gi',undefined,par,'select');list.forEach(function(o){var x=$('',undefined,s,'option');x.value=o[0];x.textContent=o[1];});if(val!==undefined)s.value=val;return s;}
+function x(t){return String(t).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';';});}
+function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){alert('Could not save. Phone storage may be full.');return false;}}
+function ds(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function ago(n){var d=new Date();d.setDate(d.getDate()-n);return ds(d);}
+function monday(){return ago((new Date().getDay()+6)%7);}
+function nice(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+var EX={Chest:['Bench Press','Incline Bench Press','Dumbbell Fly','Push-ups'],Back:['Pull-ups','Lat Pulldown','Seated Cable Row','Deadlift'],Shoulders:['Shoulder Press','Lateral Raises','Front Raises'],Arms:['Bicep Curls','Hammer Curls','Tricep Pushdown'],Legs:['Squats','Leg Press','Lunges','Leg Extension','Leg Curl'],Core:['Plank','Crunches','Leg Raises']};
+var BW=/push-?up|pull-?up|plank|crunch|leg raise|lunge|dip/i;
+function logs(){return get('mylife_gym',[]).map(function(l){if(!l.s){l.s=[];for(var i=0;i<l.sets;i++)l.s.push([+l.kg||0,+l.reps||0]);l.mode=l.kg?'ext':'bw';}l.wid=l.wid||l.id;return l;});}
+function reps(l){return l.s.reduce(function(a,s){return a+s[1];},0);}
+function vol(l){return l.mode==='ext'||l.mode==='add'?l.s.reduce(function(a,s){return a+s[0]*s[1];},0):0;}
+function sum(a,f){return Math.round(a.reduce(function(t,l){return t+f(l);},0));}
+function uniq(a,k){var o={};a.forEach(function(l){o[l[k]]=1;});return Object.keys(o);}
+function workouts(a){var o={};a.forEach(function(l){(o[l.wid]=o[l.wid]||[]).push(l);});return Object.keys(o).map(function(k){return o[k];}).sort(function(p,q){return q[0].d.localeCompare(p[0].d)||q[0].wid-p[0].wid;});}
+function records(a){var r={};a.forEach(function(l){if(l.mode==='assist')return;var bw=l.mode==='bw';l.s.forEach(function(s){var v=bw?s[1]:s[0],k=l.ex+(bw?' (reps)':l.mode==='add'?' (added)':'');if(v>0&&(!r[k]||v>r[k].v||(v===r[k].v&&l.d<r[k].d)))r[k]={v:v,d:l.d,u:bw?' reps':' kg'};});});return r;}
+function stats(par,list){var g=$('gstats','',par);list.forEach(function(s){$('','<span>'+s[0]+'</span><b>'+s[1]+'</b><small>'+s[2]+'</small>',g);});}
+function chart(par,title,data){$('gsub',title,par);var max=Math.max.apply(null,data.map(function(d){return d[1];}).concat(1)),c=$('gchart','',par);data.forEach(function(d){$('','<em>'+(d[1]?Math.round(d[1]):'')+'</em><i style="height:'+Math.round(d[1]/max*70)+'px"></i><small>'+d[0]+'</small>',c);});}
+function bar(par,label,now,goal){$('ggoal','<span>'+label+'</span><b>'+now+' / '+goal+'</b><u><i style="width:'+Math.min(100,now/goal*100)+'%"></i></u>',par);}
+function screen(title){var o=$('gover','',document.body);var h=$('ghead','',o);B('← Back',h,function(){o.remove();});$('',title,h,'h2');return o;}
+var root,pick='',range=30,timer;
+function card(t){var c=$('gcard','',root);if(t)$('gtitle',t,c);return c;}
+function draw(){
+  if(!root)return;root.textContent='';
+  var a=logs(),wk=a.filter(function(l){return l.d>=ago(6)&&l.d<=ds(new Date());}),mw=a.filter(function(l){return l.d>=monday();});
+  $('gdash','Gym Dashboard',root);
+  stats(root,[['📅 Gym Days',uniq(wk,'d').length,'last 7 days'],['🏆 Total Days',uniq(a,'d').length,'all time'],['⚖️ Volume',sum(wk,vol)+' kg','last 7 days'],['📋 Exercises',wk.length,'last 7 days']]);
+  B('+ Start Workout',root,function(){editor();},'gmain');
+  var c=card('Your Weekly Progress');
+  if(!mw.length)$('gempty','No workouts this week yet.<br>Tap Start Workout to begin.',c);
+  else{$('gnote',workouts(mw).length+' sessions · '+uniq(mw,'d').length+' of 7 days · '+sum(mw,vol)+' kg',c);var st=new Date(monday()+'T12:00');chart(c,'Volume per day (kg), dot = trained',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(n,i){var d=new Date(st);d.setDate(d.getDate()+i);var day=mw.filter(function(l){return l.d===ds(d);});return[n+(day.length?' •':''),sum(day,vol)];}));}
+  c=card('Workout History');
+  var w=workouts(a),last='';if(!w.length)$('gempty','Your saved workouts will appear here.',c);
+  function hist(list){list.forEach(function(g){if(g[0].d!==last){last=g[0].d;$('gsub',nice(last),c);}B('<b>'+x(g[0].name||g[0].type||g[0].ex)+'</b><small>'+g.length+' exercises · '+sum(g,function(l){return l.s.length;})+' sets · '+sum(g,reps)+' reps'+(sum(g,vol)?' · '+sum(g,vol)+' kg':'')+'</small>',c,function(){details(g);},'grow');});}
+  hist(w.slice(0,5));if(w.length>5){var more=B('Show all ('+w.length+')',c,function(){more.remove();hist(w.slice(5));});}
+  c=card('Personal Records');var r=records(a),keys=Object.keys(r).sort();
+  if(!keys.length)$('gempty','Records appear after your first workout.',c);
+  keys.forEach(function(k){$('gline','<span>🏅 '+x(k)+'<small>'+nice(r[k].d)+'</small></span><b>'+r[k].v+r[k].u+'</b>',c);});
+  c=card('Exercise Progress');var names=uniq(a,'ex').sort();
+  if(!names.length)$('gempty','Log an exercise to see its progress.',c);
+  else{if(names.indexOf(pick)<0)pick=names[0];var s=sel(c,names.map(function(n){return[n,n];}),pick);s.onchange=function(){pick=s.value;draw();};
+    var f=$('gchips','',c);[[7,'7 Days'],[30,'30 Days'],[90,'90 Days'],[0,'All Time']].forEach(function(q){B(q[1],f,function(){range=q[0];draw();},range===q[0]?'on':'');});
+    var mine=a.filter(function(l){return l.ex===pick&&(!range||l.d>=ago(range-1));}),days=uniq(mine,'d').sort();
+    if(days.length<2)$('gempty','Train this exercise on 2 different days in this period to see charts.',c);
+    else{[['Best weight (kg)',function(q){return Math.max.apply(null,q.reduce(function(m,l){return m.concat(l.mode==='assist'?[0]:l.s.map(function(s){return s[0];}));},[0]));}],['Total reps',function(q){return sum(q,reps);}],['Volume (kg)',function(q){return sum(q,vol);}]].forEach(function(m){chart(c,m[0],days.slice(-10).map(function(d){return[d.slice(8)+'/'+d.slice(5,7),m[1](mine.filter(function(l){return l.d===d;}))];}));});}
+    mine.slice().sort(function(p,q){return q.d.localeCompare(p.d);}).slice(0,10).forEach(function(l){$('gline','<span>'+nice(l.d)+'</span><b>'+l.s.map(function(s){return (s[0]?s[0]+'×':'')+s[1];}).join(', ')+'</b>',c);});}
+  c=card('My Gym Goals');var G=get('dinzo_gymgoals',{ex:[]});
+  if(G.n)bar(c,'Workouts this week',workouts(mw).length,G.n);
+  if(G.days)bar(c,'Workout days this week',uniq(mw,'d').length,G.days);
+  G.ex.forEach(function(g,i){var best=r[g.name+(g.u==='reps'?' (reps)':'')];bar(c,x(g.name)+' ('+g.u+')',best?best.v:0,g.t);B('Remove goal',c,function(){G.ex.splice(i,1);put('dinzo_gymgoals',G);draw();},'glink');});
+  if(!G.n&&!G.days&&!G.ex.length)$('gempty','No goals yet. Set your own targets.',c);
+  B('Set goals',c,function(){goals(G);});
+  c=card('Rest Timer');var t=$('gchips','',c);[30,60,90,120].forEach(function(n){B(n+'s',t,function(){rest(n);});});B('Custom',t,async function(){var n=parseInt(await window.dzPrompt('Rest time in seconds',''),10);if(n>0&&n<=3600)rest(n);});
+  water();
+}
+function water(){
+  var c=card('💧 Water'),today=ds(new Date()),w=get('mylife_water',{}),tg=get('dinzo_water_target',8);if(w.date!==today)w={date:today,n:0};
+  bar(c,'Today (glasses)',w.n,tg);var r=$('gchips','',c);
+  function add(n){w.n=Math.max(0,w.n+n);put('mylife_water',w);draw();}
+  B('− Water',r,function(){add(-1);});B('+ Water',r,function(){add(1);},'on');
+  B('Change target',c,async function(){var n=parseInt(await window.dzPrompt('Daily target (glasses)',String(tg)),10);if(n>0&&n<=30){put('dinzo_water_target',n);draw();}},'glink');
+}
+function rest(n){
+  clearInterval(timer);var old=document.querySelector('.grest');if(old)old.remove();
+  var el=$('grest','',document.body),end=Date.now()+n*1000,t=$('','',el,'b');B('✕',el,function(){clearInterval(timer);el.remove();});
+  function tick(){var l=Math.ceil((end-Date.now())/1000);if(l>0){t.textContent='Rest '+l+'s';return;}clearInterval(timer);t.textContent='Rest over. Next set!';if(navigator.vibrate)navigator.vibrate([400,200,400]);try{var A=new AudioContext(),o=A.createOscillator();o.connect(A.destination);o.start();o.stop(A.currentTime+.5);}catch(e){}}
+  tick();timer=setInterval(tick,250);
+}
+function goals(G){
+  var o=screen('My Gym Goals'),c=$('gcard','',o);
+  $('gsub','Weekly workout target',c);var n=inp(c,'number','e.g. 3',G.n||'');
+  $('gsub','Workout days per week (1 to 7)',c);var d=inp(c,'number','',G.days||'');
+  $('gsub','Exercise or strength goal (optional)',c);var e=inp(c,'text','Exercise name'),u=sel(c,[['kg','Weight (kg)'],['reps','Bodyweight reps']]),t=inp(c,'number','Target');
+  B('Save goals',o,function(){if(+d.value>7){alert('A week has 7 days.');return;}G.n=Math.max(0,parseInt(n.value,10)||0);G.days=Math.max(0,parseInt(d.value,10)||0);if(e.value.trim()&&+t.value>0)G.ex.push({name:e.value.trim(),u:u.value,t:+t.value});if(put('dinzo_gymgoals',G)){o.remove();draw();}},'gmain');
+}
+function details(g){
+  var o=screen('Workout Details'),c=$('gcard','',o);
+  $('gtitle',x(g[0].name||g[0].type||'Workout'),c);$('gnote',nice(g[0].d)+(g[0].dur?' · '+g[0].dur+' min':''),c);
+  g.forEach(function(l){$('gsub',x(l.ex),c);l.s.forEach(function(s,i){$('gline','<span>Set '+(i+1)+'</span><b>'+(l.mode==='bw'?'Bodyweight':s[0]+' kg'+(l.mode==='assist'?' assist':l.mode==='add'?' added':''))+' × '+s[1]+'</b>',c);});if(l.note)$('gnote',x(l.note),c);});
+  B('Edit Workout',o,function(){o.remove();editor(g);},'gmain');
+  B('Delete Workout',o,async function(){if(!(await window.dzConfirm('Delete this workout?')))return;if(put('mylife_gym',logs().filter(function(l){return l.wid!==g[0].wid;}))){o.remove();draw();}},'gmain red');
+}
+function editor(old){
+  var o=screen(old?'Edit Workout':'Start Workout'),start=Date.now(),c=$('gcard','',o),list=[];
+  var name=inp(c,'text','Workout name (optional)',old?old[0].name||'':''),date=inp(c,'date','',old?old[0].d:ds(new Date()));date.max=ds(new Date());
+  var type=sel(c,['Strength','Push','Pull','Legs','Full Body','Cardio','Other'].map(function(t){return[t,t];}),old&&old[0].type||'Strength');
+  var rt=$('gchips','',c);[60,90,120].forEach(function(n){B('⏱ '+n+'s',rt,function(){rest(n);});});
+  var box=$('','',o),add=$('gcard','',o);$('gtitle','Add exercise',add);
+  var q=inp(add,'search','Search or type a custom exercise'),res=$('','',add);
+  function search(){res.textContent='';var v=q.value.trim().toLowerCase(),exact=false;Object.keys(EX).forEach(function(g){var m=EX[g].filter(function(n){return!v||n.toLowerCase().indexOf(v)>-1||g.toLowerCase().indexOf(v)>-1;});if(!m.length)return;$('gsub',g,res);var r=$('gchips wrap','',res);m.forEach(function(n){if(n.toLowerCase()===v)exact=true;B(n,r,function(){addEx(n);});});});if(v&&!exact)B('+ Add “'+x(q.value.trim())+'”',res,function(){addEx(q.value.trim());});}
+  q.oninput=search;search();
+  function addEx(n,l){
+    var e={n:n},k=$('gcard','',box);list.push(e);$('gtitle',x(n),k);
+    var bw=BW.test(n);e.mode=sel(k,[['ext','Weight (kg)'],['bw','Bodyweight'],['add','Additional weight'],['assist','Assisted weight']],l?l.mode:bw?'bw':'ext');
+    var rows=$('','',k);e.rows=[];
+    function set(v){var r=$('gset','',rows),s={w:inp(r,'number','kg',v&&v[0]||''),r:inp(r,'number',/plank/i.test(n)?'seconds':'reps',v&&v[1]||'')};e.rows.push(s);B('✕',r,function(){e.rows.splice(e.rows.indexOf(s),1);r.remove();});s.w.disabled=e.mode.value==='bw';}
+    e.mode.onchange=function(){e.rows.forEach(function(s){s.w.disabled=e.mode.value==='bw';if(s.w.disabled)s.w.value='';});};
+    (l?l.s:[0]).forEach(set);B('+ Add Set',k,function(){var p=e.rows[e.rows.length-1];set(p&&[p.w.value,p.r.value]);});
+    e.note=inp(k,'text','Notes (optional)',l&&l.note||'');
+    B('Remove exercise',k,function(){list.splice(list.indexOf(e),1);k.remove();},'glink');
+    q.value='';search();if(!old)k.scrollIntoView({behavior:'smooth'});
+  }
+  if(old)old.forEach(function(l){addEx(l.ex,l);});
+  var save=B('Save Workout',o,function(){
+    if(save.disabled)return;
+    if(!date.value||date.value>ds(new Date())){alert('Choose a valid date, not in the future.');return;}
+    if(!list.length){alert('Add at least one exercise.');return;}
+    var wid=old?old[0].wid:Date.now(),out=[],bad='';
+    list.forEach(function(e,i){var m=e.mode.value,s=e.rows.map(function(r){var kg=m==='bw'?0:+r.w.value,rp=+r.r.value;if(!(rp>0&&rp%1===0&&rp<=10000))bad='Enter whole-number reps for every set of '+e.n+'.';if(m!=='bw'&&!(kg>0&&kg<=1000))bad='Enter a weight for every set of '+e.n+', or choose Bodyweight.';return[kg,rp];});if(!s.length)bad='Add a set for '+e.n+'.';else out.push({id:wid+i,wid:wid,d:date.value,ex:e.n,name:name.value.trim(),type:type.value,mode:m,s:s,note:e.note.value.trim(),dur:old?old[0].dur:Math.round((Date.now()-start)/60000),sets:s.length,reps:s[0][1],kg:m==='ext'||m==='add'?Math.max.apply(null,s.map(function(v){return v[0];})):0});});
+    if(bad){alert(bad);return;}
+    save.disabled=true;var rest_=logs().filter(function(l){return l.wid!==wid;}),before=records(rest_);
+    if(!put('mylife_gym',rest_.concat(out))){save.disabled=false;return;}
+    o.remove();draw();if(!old)summary(out,before);
+  },'gmain');
+}
+function summary(w,before){
+  var o=screen('✅ Workout completed'),now=records(w);
+  stats(o,[['Exercises',w.length,''],['Sets',sum(w,function(l){return l.s.length;}),''],['Reps',sum(w,reps),''],['Volume',sum(w,vol)+' kg','']]);
+  if(w[0].dur)$('gnote','Duration: '+w[0].dur+' min',o);
+  var pr=Object.keys(now).filter(function(k){return!before[k]||now[k].v>before[k].v;});
+  if(pr.length){var c=$('gcard','',o);$('gtitle','🏅 New personal records',c);pr.forEach(function(k){$('gline','<span>'+x(k)+'</span><b>'+now[k].v+now[k].u+'</b>',c);});}
+  B('Done',o,function(){o.remove();},'gmain');
+}
+window.dzGym=function(p){root=p;p.classList.add('gym');draw();};
+})();
+</script>
