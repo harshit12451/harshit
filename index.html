@@ -255,7 +255,7 @@ function checkRem(){
   var rem=load('mylife_rem',[]),now=new Date(),ch=false;
   var hm=pad(now.getHours())+':'+pad(now.getMinutes());
   var today=ds(now);
-  rem.forEach(function(r){if(!(window.Native&&Native.sync)&&!r.clock&&r.time===hm&&r.fired!==today){r.fired=today;ch=true;banner(r.text);}});
+  rem.forEach(function(r){if(!(window.Native&&Native.sync)&&!r.clock&&r.time===hm&&r.fired!==today){r.fired=today;ch=true;if(localStorage.getItem('dinzo_remoff')!=='1')banner(r.text);}});
   if(ch){save('mylife_rem',rem);}
 }
 setInterval(checkRem,15000);
@@ -2104,76 +2104,105 @@ function dzSave(k,v){var p=dzP();p[k]=v;localStorage.setItem('dinzo_profile',JSO
 function dzAccount(){var u=g('dinzo_user'),w=g('dinzo_profile_of');if(!u)return;if(w&&w!==u)['dinzo_profile','dinzo_owner','dinzo_photo'].forEach(function(k){var old=localStorage.getItem(k),nw=localStorage.getItem(k+'|'+u);if(old!==null)localStorage.setItem(k+'|'+w,old);if(nw!==null)localStorage.setItem(k,nw);else localStorage.removeItem(k);});localStorage.setItem('dinzo_profile_of',u);}
 dzAccount();
 function dzGender(){if(document.querySelector('.dzset'))return;var m=dzSheet('Gender (required)');['Male','Female','Other','Prefer not to say'].forEach(function(x){m.add((dzP().gender===x?'✅ ':'⬜ ')+x,function(){dzSave('gender',x);m.w.remove();if(document.querySelector('.dzprof'))dzProf();});});}
-function dzLocate(byUser){
-  localStorage.setItem('dinzo_locasked','1');
-  function fail(t){if(byUser)alert(t+' You can type your city and country instead.');}
+function dzLocate(cb){
+  function fail(t){alert(t+' You can type your city and country instead.');}
   if(!navigator.geolocation){fail('Location is not available.');return;}
   navigator.geolocation.getCurrentPosition(function(q){
     if(q.coords.accuracy>20000){fail('Location is too rough.');return;}
-    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat='+q.coords.latitude.toFixed(2)+'&lon='+q.coords.longitude.toFixed(2)).then(function(r){return r.json();}).then(function(j){
-      var a=j.address||{},city=a.city||a.town||a.village||a.state_district||a.county||'',co=a.country||'',p=dzP();
-      if(!city&&!co){fail('Could not find your city.');return;}
-      if(city&&(byUser||!p.city))dzSave('city',city);if(co&&(byUser||!p.country))dzSave('country',co);
-      if(document.querySelector('.dzprof')&&!document.querySelector('.dzset'))dzProf();
-    }).catch(function(){fail('No internet connection.');});
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat='+q.coords.latitude.toFixed(2)+'&lon='+q.coords.longitude.toFixed(2)).then(function(r){return r.json();}).then(function(j){var a=j.address||{},city=a.city||a.town||a.village||a.state_district||a.county||'';if(!city&&!a.country){fail('Could not find your city.');return;}cb(city,a.country||'');}).catch(function(){fail('No internet connection.');});
   },function(e){fail(e.code===1?'Location permission is off.':'No location signal.');},{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
 }
 function dzProf(){
-  dzAccount();
-  close();[].forEach.call(document.querySelectorAll('.daily,.dzprof'),function(x){x.remove();});
-  var o=dzIn('daily dzprof','',document.body),p=dzP(),n=(g('dinzo_owner')||'').split(' ');
-  dzIn('ph','<h1 class="pt">Profile</h1><button>⚙️</button>',o).querySelector('button').onclick=dzSet;
-  var who=dzIn('who','<label><span>👤</span><i>📷</i><input type="file" accept="image/*" hidden></label><div><b></b><small></small></div>',o);
-  who.querySelector('b').textContent=g('dinzo_owner')||'Add your name';who.querySelector('small').textContent=g('dinzo_user');
-  if(g('dinzo_photo'))who.querySelector('span').innerHTML='<img src="'+g('dinzo_photo')+'">';
+  dzAccount();close();[].forEach.call(document.querySelectorAll('.daily,.dzprof,.dzset,.dzinfo'),function(x){x.remove();});
+  var o=dzIn('daily dzprof','',document.body),p=dzP();
+  dzIn('ph','<h1 class="pt">Profile</h1><button aria-label="Menu">☰</button>',o).querySelector('button').onclick=dzSet;
+  var who=dzIn('ov','<label><span>👤</span><i>📷</i><input type="file" accept="image/*" hidden></label><b></b><p></p><small></small>',o);
+  who.querySelector('b').textContent=g('dinzo_owner')||'Add your name';who.querySelector('p').textContent=p.bio||'';
+  who.querySelector('small').textContent=[p.job,[p.city,p.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  if(g('dinzo_photo'))who.querySelector('span').innerHTML='<img alt="" src="'+g('dinzo_photo')+'">';
   who.querySelector('input').onchange=function(){var f=this.files[0];if(!f)return;var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){var v=document.createElement('canvas'),d=Math.min(i.width,i.height);v.width=v.height=200;v.getContext('2d').drawImage(i,(i.width-d)/2,(i.height-d)/2,d,d,0,0,200,200);localStorage.setItem('dinzo_photo',v.toDataURL('image/jpeg',.85));URL.revokeObjectURL(u);refresh();dzProf();};i.src=u;};
-  var F=[['First Name','first',n[0]||'',1],['Last Name','last',n.slice(1).join(' '),1],['Email Address','email',g('dinzo_user')],['Phone Number','phone',p.phone],['Gender','gender',p.gender,1],['Date of Birth','dob',p.dob],['City','city',p.city],['Country','country',p.country],['School / College','college',p.college],['Class / Course','course',p.course],['Profession','job',p.job],['Bio','bio',p.bio],['Languages Known','langs',p.langs]];
-  function setv(k,v){
-    if(k==='first')localStorage.setItem('dinzo_owner',(v+' '+F[1][2]).trim());else if(k==='last')localStorage.setItem('dinzo_owner',(F[0][2]+' '+v).trim());else dzSave(k,v);refresh();dzProf();}
-  function edit(f){return async function(){
-    if(f[1]==='gender'){dzGender();return;}
-    if(f[1]==='dob'){var m=dzSheet('Date of Birth'),d=el('input','display:block;width:100%;padding:12px;margin:8px 0;font-size:16px;color-scheme:dark;background:#1d0c42;color:#fff','',m.c);d.type='date';d.max=new Date().toISOString().slice(0,10);d.value=f[2]||'';m.add('Save',function(){if(d.value>d.max){alert('Date cannot be in the future.');return;}m.w.remove();setv('dob',d.value);});return;}
-    var v=await window.dzPrompt(f[0],f[2]||'');if(v===null)return;v=v.trim().slice(0,f[1]==='bio'?160:60);
-    if((f[1]==='first'||f[1]==='last')&&!v){alert(f[0]+' is required.');return;}
-    if(f[1]==='phone'&&v&&!/^\+?[0-9 -]{7,16}$/.test(v)){alert('Enter a valid phone number.');return;}
-    setv(f[1],v);};}
-  var edits=F.filter(function(f){return f[1]!=='email';}),pc=Math.round(edits.filter(function(f){return f[2];}).length*100/edits.length);
-  var cp=dzIn('pbox','<b>🌟 Complete Your Profile</b><div class="bar"><i style="width:'+pc+'%"></i></div><small>'+pc+'%</small>',o);
-  var miss=edits.filter(function(f){return !f[2]&&f[3];})[0]||edits.filter(function(f){return !f[2];})[0];if(miss){var cb=el('button','','Complete →',cp);cb.onclick=edit(miss);}
-  if(!p.gender)el('p','color:#ffb4c0;font-size:12px','Gender is required to complete your profile.',cp);
-  var info=dzIn('pbox','<b>👤 Personal Information</b>',o);
-  F.forEach(function(f){var r=el('button','','',info);r.innerHTML='<span></span><em></em>';r.className='pr';r.firstChild.textContent=f[0];if(f[3])el('i','color:#ff8a9d;font-style:normal','*',r.firstChild);r.lastChild.textContent=f[1]==='email'?f[2]+'  🔒':(f[2]||'Not Added')+'  ›';if(f[1]!=='email')r.onclick=edit(f);});
-  var lb=el('button','margin-top:12px','📍 Detect current city',info);lb.onclick=function(){dzLocate(true);};
-  el('small','display:block;color:#b9a6e8;margin-top:8px','City and country come from your current location, not your home address. You can edit them.',info);
-  if(!p.gender&&!window.dzAskedG){window.dzAskedG=1;dzGender();}
-  if((!p.city||!p.country)&&!g('dinzo_locasked'))dzLocate(false);
-  
-var sk=dzIn('pbox','<b>🧩 Skills & Interests</b><button class="ed">Edit</button><div class="chips"></div><form hidden><input maxlength="30" placeholder="Type a skill or interest"><button>✓</button></form>',o);
+  var c=dzIn('pbox','<b>Personal Information</b><small>Your account details are private.'+(p.gender&&p.dob&&g('dinzo_owner')?'':' Some required details are missing.')+'</small>',o);el('button','','View / Manage Details →',c).onclick=dzInfo;
+  var sk=dzIn('pbox','<b>Skills & Interests</b><button class="ed">Edit</button><div class="chips"></div><form hidden><input maxlength="30" placeholder="Type a skill or interest"><button>✓</button></form>',o);
   var list=p.skills||[],box=sk.querySelector('.chips'),fm=sk.querySelector('form'),inp=fm.querySelector('input');
-  function chips(){box.textContent='';list.forEach(function(s,i){var c=el('span','','',box);c.textContent=s+(fm.hidden?'':'  ✕');c.onclick=function(){if(fm.hidden)return;list.splice(i,1);dzSave('skills',list);chips();};});if(!list.length)el('small','','Nothing added yet',box);}
+  function chips(){box.textContent='';list.forEach(function(s,i){var x=el('span','','',box);x.textContent=s+(fm.hidden?'':'  ✕');x.onclick=function(){if(fm.hidden)return;list.splice(i,1);dzSave('skills',list);chips();};});if(!list.length)el('small','','Nothing added yet',box);}
   sk.querySelector('.ed').onclick=function(){fm.hidden=!fm.hidden;this.textContent=fm.hidden?'Edit':'Done';chips();if(!fm.hidden)inp.focus();};
-  fm.onsubmit=function(e){e.preventDefault();var v=inp.value.trim();if(v&&list.indexOf(v)<0){list.push(v);dzSave('skills',list);chips();}inp.value='';inp.focus();};
-  chips();
+  fm.onsubmit=function(e){e.preventDefault();var v=inp.value.trim();if(v&&list.indexOf(v)<0){list.push(v);dzSave('skills',list);chips();}inp.value='';};chips();
 }
+function dzInfo(){
+  dzAccount();close();[].forEach.call(document.querySelectorAll('.dzset,.dzinfo,.dzdrop'),function(x){x.remove();});
+  var o=dzIn('dzinfo','',document.body),p=dzP(),n=(g('dinzo_owner')||'').split(' '),I={};
+  var h=dzIn('ph','',o);el('button','','← Back',h).onclick=function(){o.remove();if(document.querySelector('.dzprof'))dzProf();};el('h2','','Personal Information',h);
+  var f=el('form','','',o);
+  function field(k,label,val,type,opts){var w=dzIn('fi','<span></span>',f);w.firstChild.textContent=label;var i=document.createElement(opts?'select':k==='bio'?'textarea':'input');
+    if(opts){if(val&&opts.indexOf(val)<0)opts=opts.concat(val);[''].concat(opts).forEach(function(x){var y=document.createElement('option');y.value=x;y.textContent=x||'Select';i.appendChild(y);});}else if(k!=='bio'){i.type=type||'text';}
+    i.value=val||'';i.maxLength=k==='bio'?160:60;w.appendChild(i);I[k]=i;return i;}
+  dzIn('sec','Account Details',f);
+  field('first','First Name *',n[0]);field('last','Last Name *',n.slice(1).join(' '));
+  field('email','Email Address (login)',g('dinzo_user'),'email').readOnly=true;
+  var ph=(p.phone||'').match(/^(\+\d{1,4})[ -](.*)$/);
+  field('cc','Country Code',ph?ph[1]:'+91','tel');field('phone','Phone Number (optional)',ph?ph[2]:p.phone,'tel');
+  field('gender','Gender *',p.gender,'',['Male','Female','Other']);
+  var iso=/^\d{4}-\d\d-\d\d$/.test(p.dob||''),m=(p.dob||'').match(/^(\d\d?)\D(\d\d?)\D(\d{4})$/);
+  var today=new Date().toISOString().slice(0,10),dob=field('dob','Date of Birth *',iso?p.dob:m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):'','date');dob.max=today;
+  dzIn('sec','Location and about',f);
+  field('city','City',p.city);field('country','Country',p.country);
+  var loc=el('button','','📍 Detect current location',f);loc.type='button';loc.onclick=function(){dzLocate(function(city,co){if(city)I.city.value=city;if(co)I.country.value=co;});};
+  var jobs=['Student','Working Professional','Business Owner','Freelancer','Other'],custom=p.job&&jobs.indexOf(p.job)<0;
+  field('job','Profession',custom?'Other':p.job,'',jobs);var cj=field('custom','Custom profession',custom?p.job:''),cw=cj.parentNode;
+  function sync(){cw.style.display=I.job.value==='Other'?'':'none';}I.job.onchange=sync;sync();
+  field('college','School / College',p.college);field('course','Class / Course',p.course);field('bio','Bio',p.bio);
+  field('langs','Preferred Language',p.langs||(g('dinzo_lang')==='hi'?'हिंदी':'English'),'',['English','हिंदी']);
+  var sv=el('button','','Save',f);sv.className='save';
+  f.onsubmit=function(e){e.preventDefault();var v={};Object.keys(I).forEach(function(k){v[k]=I[k].value.trim();});
+    if(!v.first||!v.last||!v.gender||!v.dob){alert('First name, last name, gender and date of birth are required.');return;}
+    if(v.dob>today){alert('Date of birth cannot be in the future.');return;}
+    if(v.phone&&(!/^\+\d{1,4}$/.test(v.cc)||!/^[0-9 -]{6,14}$/.test(v.phone))){alert('Enter a valid country code and phone number.');return;}
+    var q=dzP();q.phone=v.phone?v.cc+' '+v.phone:'';['gender','dob','city','country','college','course','bio','langs'].forEach(function(k){q[k]=v[k];});q.job=v.job==='Other'&&v.custom?v.custom:v.job;
+    try{localStorage.setItem('dinzo_profile',JSON.stringify(q));localStorage.setItem('dinzo_owner',v.first+' '+v.last);}catch(x){alert('Could not save. Phone storage is full.');return;}
+    refresh();var lang=v.langs==='हिंदी'?'hi':'en';alert('Saved.');
+    if(v.langs&&lang!==(g('dinzo_lang')||'en')){localStorage.setItem('dinzo_lang',lang);location.reload();return;}
+    o.remove();if(document.querySelector('.dzprof'))dzProf();};
+}
+function dzMenu(){
+  var old=document.querySelector('.dzdrop');if(old){old.remove();return;}
+  var w=dzIn('dzdrop','',document.body),c=dzIn('pmenu','',w);w.onclick=function(e){if(e.target===w)w.remove();};
+  [['View Profile',dzProf],['Personal Information',dzInfo],['Settings',dzSet],['Help & Support',dzHelp],['Log Out',dzOut]].forEach(function(a){var b=el('button','',a[0],c);b.onclick=function(){w.remove();a[1]();};});
+}
+function dzHelp(){var m=dzSheet('Help & Support');el('p','','Close and reopen the app if a page looks wrong. Allow location, camera and notification permissions for those features.',m.c);}
+async function dzOut(){if(await window.dzConfirm('Sign out of DINZO?')){localStorage.removeItem('dinzo_user');location.reload();}}
+window.dzProfile=dzProf;
 function dzSheet(title){var w=dzIn('dzset','',document.body),c=dzIn('pmenu sh','',w);el('button','','✕',c).onclick=function(){w.remove();};el('h2','',title,c);w.onclick=function(e){if(e.target===w)w.remove();};return {w:w,add:function(t,fn){var b=el('button','',t,c);b.onclick=fn;return b;},c:c};}
-function dzSet(){
-  var s=dzSheet('Settings'),light=g('dinzo_theme')==='light',hi=g('dinzo_lang')==='hi';
-  function sub(t){s.w.remove();return dzSheet(t);}
-  s.add('🔔 Notification Settings',function(){var m=sub('Notification Settings');
-    [['ring','Sound + Vibrate'],['vibrate','Vibrate only'],['silent','Silent']].forEach(function(x){m.add(((g('dinzo_mode')||'ring')===x[0]?'✅ ':'⬜ ')+x[1],function(){localStorage.setItem('dinzo_mode',x[0]);m.w.remove();dzSet();});});
-    if(window.dinzoTones)m.add('🎵 Alarm tones',function(){m.w.remove();window.dinzoTones();});
-    if(window.Notification)m.add('Allow notifications',function(){Notification.requestPermission().then(function(r){alert(r==='granted'?'Notifications allowed.':'Notifications are off. Turn them on in phone settings.');});});});
-  s.add('🔒 Privacy & Security',function(){var m=sub('Privacy & Security');
-    m.add('Privacy Policy',function(){m.w.remove();doc('Privacy Policy');});m.add('Terms & Conditions',function(){m.w.remove();doc('Terms & Conditions');});
-    m.add('Copy backup',function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&!/key|gemini/i.test(k))o[k]=localStorage.getItem(k);}var t=el('textarea','position:fixed;opacity:0','',document.body);t.value=JSON.stringify(o);t.select();document.execCommand('copy');t.remove();alert('Backup copied.');});
-    m.add('Restore backup',async function(){var t=await window.dzPrompt('Paste your backup text');if(!t)return;try{var o=JSON.parse(t);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});location.reload();}catch(e){alert('This backup text is not valid.');}});});
-  s.add('🎨 Appearance: '+(light?'Light':'Purple'),function(){localStorage.setItem('dinzo_theme',light?'dark':'light');document.documentElement.classList.toggle('light',!light);s.w.remove();dzSet();});
-  s.add('🌐 Language: '+(hi?'हिंदी':'English'),function(){var m=sub('Language');[['en','English'],['hi','हिंदी']].forEach(function(x){m.add(x[1],function(){localStorage.setItem('dinzo_lang',x[0]);location.reload();});});});
-  s.add('🎧 Help & Support',function(){var m=sub('Help & Support');el('p','','Close and reopen the app if a page looks wrong. Allow camera, mic and notification permissions for those features.',m.c);});
-  s.add('ℹ️ About DINZO',function(){var m=sub('About DINZO');el('p','','DINZO: Plan • Track • Improve. A study and daily life organiser.',m.c);});
-  s.add('Log Out',async function(){if(await window.dzConfirm('Sign out of DINZO?')){localStorage.removeItem('dinzo_user');location.reload();}}).className='out';
+function dzFire(m,d){return fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key=AIzaSyDTfcV9Ks5bZLPjkbXVncySpX3yF-h7a5g',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json();}).then(function(j){if(j.error)throw new Error(j.error.message);return j;});}
+function dzErr(e){alert(/PASSWORD|CREDENTIAL/.test(e.message)?'Incorrect password.':/fetch/i.test(e.message)?'No internet connection.':'Could not complete: '+e.message);}
+function dzPass(title,done){var m=dzSheet(title),i=el('input','display:block;width:100%;padding:12px;margin:8px 0;font-size:16px;background:#1d0c42;color:#fff;border-radius:12px','',m.c);i.type='password';i.placeholder='Your password';
+  var b=m.add('Continue',function(){if(!i.value)return;b.disabled=true;dzFire('signInWithPassword',{email:g('dinzo_user'),password:i.value,returnSecureToken:true}).then(function(j){m.w.remove();done(j.idToken);}).catch(function(e){b.disabled=false;dzErr(e);});});}
+function dzSecurity(){var m=dzSheet('Account Security');
+  m.add('Change Password',function(){dzFire('sendOobCode',{requestType:'PASSWORD_RESET',email:g('dinzo_user')}).then(function(){alert('A password reset link has been sent to your email.');}).catch(dzErr);});
+  m.add('Email Verification',function(){m.w.remove();dzPass('Email Verification',function(t){dzFire('lookup',{idToken:t}).then(function(j){if(j.users[0].emailVerified){alert('Your email is verified.');return;}return dzFire('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:t}).then(function(){alert('Verification email sent.');});}).catch(dzErr);});});
+  m.add('Login Security',function(){alert('Signed in as '+g('dinzo_user')+'. Use a strong password, and log out on shared phones.');});
+  m.add('Copy backup',function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&k.indexOf('|')<0&&!/key|gemini/i.test(k))o[k]=localStorage.getItem(k);}var t=el('textarea','position:fixed;opacity:0','',document.body);t.value=JSON.stringify(o);t.select();document.execCommand('copy');t.remove();alert('Backup copied. It contains your personal data, so keep it private.');});
+  m.add('Restore backup',async function(){var t=await window.dzPrompt('Paste your backup text');if(!t)return;try{var o=JSON.parse(t);Object.keys(o).forEach(function(k){if(k!=='dinzo_user')localStorage.setItem(k,o[k]);});location.reload();}catch(e){alert('This backup text is not valid.');}});
+  m.add('Privacy Policy',function(){m.w.remove();doc('Privacy Policy');});m.add('Terms & Conditions',function(){m.w.remove();doc('Terms & Conditions');});
+  m.add('Delete Account',async function(){m.w.remove();if(!(await window.dzConfirm('Delete your account? This cannot be undone.')))return;dzPass('Confirm account deletion',function(t){dzFire('delete',{idToken:t}).then(function(){Object.keys(localStorage).forEach(function(k){if(k.indexOf('|')<0)localStorage.removeItem(k);else if(k.split('|')[1]===g('dinzo_user'))localStorage.removeItem(k);});alert('Your account has been deleted.');location.reload();}).catch(dzErr);});}).className='out';
 }
-pb.onclick=dzProf;refresh();
+function dzSet(){
+  [].forEach.call(document.querySelectorAll('.dzset,.dzdrop'),function(x){x.remove();});
+  var s=dzSheet('Settings'),light=g('dinzo_theme')==='light';
+  function sub(t){s.w.remove();return dzSheet(t);}
+  s.add('Personal Information',dzInfo);
+  s.add('Notification Settings',function(){var m=sub('Notification Settings'),off=g('dinzo_remoff')==='1';
+    m.add('Reminder alerts: '+(off?'OFF':'ON'),function(){localStorage.setItem('dinzo_remoff',off?'0':'1');m.w.remove();dzSet();});
+    m.add('Alarm mode: '+({vibrate:'Vibrate only',silent:'Silent'}[g('dinzo_mode')]||'Sound + Vibrate'),function(){var x=['ring','vibrate','silent'];localStorage.setItem('dinzo_mode',x[(x.indexOf(g('dinzo_mode')||'ring')+1)%3]);m.w.remove();dzSet();});
+    if(window.dinzoTones)m.add('Alarm tones',function(){m.w.remove();window.dinzoTones();});
+    el('p','','Push, daily activity, goal and fitness notifications are not available yet.',m.c);});
+  s.add('Appearance: '+(light?'Light':'Purple'),function(){localStorage.setItem('dinzo_theme',light?'dark':'light');document.documentElement.classList.toggle('light',!light);s.w.remove();dzSet();});
+  s.add('Language',function(){var m=sub('Language');[['en','English'],['hi','हिंदी']].forEach(function(x){m.add(x[1],function(){localStorage.setItem('dinzo_lang',x[0]);var q=dzP();q.langs=x[1];localStorage.setItem('dinzo_profile',JSON.stringify(q));location.reload();});});});
+  s.add('Account Security',function(){s.w.remove();dzSecurity();});
+  s.add('Help & Support',function(){s.w.remove();dzHelp();});
+  s.add('About DINZO',function(){var m=sub('About DINZO');el('p','','DINZO: Plan • Track • Improve. A study and daily life organiser.',m.c);});
+  s.add('Log Out',dzOut).className='out';
+}
+pb.onclick=dzMenu;refresh();
 })();
 </script>
 
@@ -2683,7 +2712,7 @@ var title=el('div','display:flex;justify-content:space-between;align-items:cente
 var all=el('button','','View All →','vbtn');title.appendChild(all);all.onclick=ex.onclick;
 [hero,stats,title].forEach(function(e){grid.parentNode.insertBefore(e,grid);});
 var nav=el('div','','','vbox');nav.id='vnav';nav.style.background='#1a0840';
-[['🏠','Home',function(){[].forEach.call(document.querySelectorAll('.daily'),function(d){d.remove();});window.scrollTo({top:0,behavior:'smooth'});}],['📊','Stats',function(){var s=head.querySelector('[aria-label="Step counter"]');if(s)s.click();}],['🏆','Goals',function(){go(/My Goals/);}],['👤','Profile',function(){pb.click();}]].forEach(function(n,i){var b=el('button','','<i>'+n[0]+'</i>'+n[1],i?'':'on');b.onclick=n[2];nav.appendChild(b);});
+[['🏠','Home',function(){[].forEach.call(document.querySelectorAll('.daily'),function(d){d.remove();});window.scrollTo({top:0,behavior:'smooth'});}],['📊','Stats',function(){var s=head.querySelector('[aria-label="Step counter"]');if(s)s.click();}],['🏆','Goals',function(){go(/My Goals/);}],['👤','Profile',function(){window.dzProfile();}]].forEach(function(n,i){var b=el('button','','<i>'+n[0]+'</i>'+n[1],i?'':'on');b.onclick=n[2];nav.appendChild(b);});
 document.body.appendChild(nav);
 function draw(){
   var d=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString(),s=js('dinzo_streak',{d:'',n:0});
@@ -2966,3 +2995,12 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 <style>.hhero img{-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
 .hhero .ha{-webkit-mask-image:radial-gradient(farthest-side,#000 68%,transparent);mask-image:radial-gradient(farthest-side,#000 68%,transparent);mix-blend-mode:screen}
 .hhero div img{mix-blend-mode:screen;width:86px}</style>
+<style>
+[data-tab="Health"] .hg,[data-tab="Gym"] .hg{display:none!important}
+.ov{text-align:center;margin:8px 0 18px}.ov label{position:relative;display:inline-block}.ov label span{display:flex;width:112px;height:112px;border-radius:50%;border:3px solid #a855f7;box-shadow:0 0 22px #8b3cff;overflow:hidden;align-items:center;justify-content:center;font-size:52px}.ov img{width:100%;height:100%;object-fit:cover}.ov i{position:absolute;right:0;bottom:2px;font-style:normal}.ov b{display:block;font-size:22px;margin-top:10px}.ov p{color:#e0d0ff;margin:6px 0;overflow-wrap:anywhere}.ov small{color:#b9a6e8}
+.pbox>small{display:block;color:#b9a6e8;margin:6px 0 10px}
+.dzdrop{position:fixed;inset:0;z-index:600}.dzdrop .pmenu{position:absolute;top:80px;right:14px;width:230px;border-radius:18px;padding:8px}.dzdrop button{display:block;width:100%;text-align:left;padding:13px 12px;background:none;border:0;border-bottom:1px solid #35196e;color:#fff;font-size:15px}.dzdrop button:last-child{border:0;color:#ff9db0}.dzdrop .pmenu:after{display:none}
+.dzinfo{position:fixed;inset:0;z-index:500;overflow:auto;padding:14px 18px 60px;color:#fff;background:radial-gradient(80% 26% at 100% 0,rgba(168,70,255,.55),transparent),#0a0318}.dzinfo h2{font-size:19px}.dzinfo .ph button,.dzinfo form>button{border:1px solid #7c3aed;border-radius:14px;background:#1a0a3d;color:#fff;padding:10px 14px}
+.dzinfo .sec{margin:18px 0 4px;color:#c084fc;font-weight:700}.fi{margin-top:12px}.fi span{display:block;font-size:12px;color:#c4a8ff;margin-bottom:5px}.fi input,.fi select,.fi textarea{width:100%;padding:13px;font:16px inherit;font-size:16px;color:#fff;background:#1d0c42;border:1px solid #4c1d95;border-radius:12px;color-scheme:dark}.fi input[readonly]{opacity:.6}
+.dzinfo form>button{margin-top:12px}.dzinfo form>button.save{width:100%;padding:15px;border-radius:28px;font-size:16px;font-weight:700;background:linear-gradient(90deg,#7b1dff,#c04dff);box-shadow:0 0 20px #8b3cff}
+</style>
