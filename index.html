@@ -235,7 +235,7 @@ function dur(a,b){var m=b.slice(0,2)*60+ +b.slice(3)-(a.slice(0,2)*60+ +a.slice(
 function days(c){return c.date?'One time: '+c.date:ORD.filter(function(d){return c.days.indexOf(d)>=0}).map(function(d){return DN[d]}).join(', ')}
 function live(){return db.sch.filter(function(c){return !c.to||c.to>=today}).sort(function(a,b){return a.start<b.start?-1:1})}
 function onDate(d){var w=new Date(d+'T12:00').getDay(),out=[],seen={};
- db.sch.forEach(function(c){if(c.date?c.date===d:(c.days.indexOf(w)>=0&&c.from<=d&&(!c.to||c.to>=d))){var k=c.base+'|'+d,r=db.rec[k];seen[k]=1;out.push({k:k,c:r||{sub:c.sub,start:c.start,end:c.end,type:c.type,opt:c.opt},r:r})}});
+ db.sch.forEach(function(c){if(c.date?(c.date===d&&(!c.to||c.to>=d)):(c.days.indexOf(w)>=0&&c.from<=d&&(!c.to||c.to>=d))){var k=c.base+'|'+d,r=db.rec[k];seen[k]=1;if((db.skip||{})[k])return;out.push({k:k,c:r||{sub:c.sub,start:c.start,end:c.end,type:c.type,opt:c.opt},r:r})}});
  for(var k in db.rec)if(db.rec[k].date===d&&!seen[k])out.push({k:k,c:db.rec[k],r:db.rec[k]});
  return out.sort(function(a,b){return a.c.start<b.c.start?-1:1})}
 function stats(u){var P=0,T=0;
@@ -244,17 +244,26 @@ function stats(u){var P=0,T=0;
  return {P:P,T:T}}
 function meter(P,T){var v=T?Math.round(P*1000/T)/10:0,ok=4*P>=3*T;return {v:T?v+'%':'--',col:ok?'#3fdc8a':'#f5c451',bar:'<div class="tbar"><i style="width:'+v+'%;background:'+(ok?'#3fdc8a':'#f5c451')+'"></i></div>',msg:!T?'No classes marked yet.':ok?'You can miss '+Math.floor((4*P-3*T)/3)+' more classes (75% minimum).':'Low attendance: attend the next '+(3*T-4*P)+' classes to reach 75%.'}}
 
-if(!document.getElementById('ttcss')){var st=document.createElement('style');st.id='ttcss';st.textContent='.tt{color:#f3eeff}.tov{position:fixed;inset:0;z-index:9999;background:#0d0524;overflow:auto;padding:16px 16px 60px;box-sizing:border-box}.tt button,.tt input,.tt select{font:inherit;color:#fff;border-radius:14px;border:1px solid #5b21b6;background:#180a38;padding:12px;box-sizing:border-box;color-scheme:dark}.tt input,.tt select{width:100%;margin:6px 0}.tt input[type=checkbox]{width:auto}.tt .card{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:1px solid #6d28d9;border-radius:16px;background:#180a38;box-shadow:0 0 10px #7c3aed40}.tt .go,.tt .on{background:linear-gradient(90deg,#7c16ff,#9b3bff);border-color:#a855f7}.tt .go{display:block;width:100%;margin:12px 0;font-weight:bold}.tt .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.tt small{display:block;color:#b9a6e8;margin-top:4px}.tbar{height:8px;background:#2c1b55;border-radius:8px;margin:8px 0}.tbar i{display:block;height:100%;border-radius:8px}';document.head.appendChild(st)}
+if(!document.getElementById('ttcss')){var st=document.createElement('style');st.id='ttcss';st.textContent='.tt{color:#f3eeff;line-height:1.35}.tov{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 45% at 50% 0,#2a0f63,#0d0524 70%) #0d0524;overflow:auto;padding:16px 16px 60px;box-sizing:border-box}.tt button,.tt input,.tt select{font:inherit;color:#fff;border-radius:12px;border:1px solid #4c2496;background:#1a0b3d;padding:12px;box-sizing:border-box;color-scheme:dark}.tt input,.tt select{width:100%;margin:6px 0}.tt input[type=checkbox]{width:auto}.tt h3{font-size:21px}.tt small{display:block;color:#ab9bd6;font-size:13px;margin-top:3px}.tt .card{display:block;box-sizing:border-box;width:100%;text-align:left;margin:12px 0;padding:14px;border:1px solid #382070;border-left:4px solid var(--c,#8b3dff);border-radius:6px 18px 18px 6px;background:linear-gradient(135deg,#1e0e47,#150832)}.tt .on,.tt .go{background:linear-gradient(90deg,#7414f5,#a43dff);border-color:#b473ff}.tt .go{display:block;width:100%;margin:14px 0;font-weight:bold;box-shadow:0 6px 18px #7414f555}.tt .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.hd,.tt .nav,.hero{display:flex;align-items:center;gap:12px}.hd b{font-size:17px;text-transform:capitalize}.mid{flex:1;min-width:0}.bdg,.ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:19px;flex:none}.ic{background:#2b1463}.tt .nav{width:100%;text-align:left;margin:8px 0}.chip{border:1px solid currentColor;border-radius:20px;padding:3px 10px;font-size:12px}.tt .seg{display:flex;gap:4px;margin-top:12px;background:#0e0426;border-radius:14px;padding:4px}.tt .seg button{flex:1;border:0;background:none;padding:10px 0;font-size:13px}.tt .foot{display:flex;justify-content:flex-end;gap:16px;margin-top:8px}.tt .del{border:0;background:none;padding:6px 0;font-size:13px;color:#c9a6ff}.tt .del[data-a^=rm],.tt .del[data-a=del]{color:#ff8a8a}.hero{margin:12px 0;padding:18px;border-radius:22px;background:linear-gradient(120deg,#3a1488,#1a0940);border:1px solid #6d35d0}.hero b{font-size:18px}.ring{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.ring span{width:66px;height:66px;border-radius:50%;background:#1b0942;display:flex;align-items:center;justify-content:center;font-weight:bold}.tbar{height:6px;background:#2c1b55;border-radius:8px;margin:10px 0 6px}.tbar i{display:block;height:100%;border-radius:8px}';document.head.appendChild(st)}
 
 var box=document.createElement('div'),ov=document.createElement('div');box.className='tt';ov.className='tt tov';p.appendChild(box);
 var view='',F,step,pick=today,fs='',fm='',fd='';
 function B(a,v,t,cls){return '<button data-a="'+a+'" data-v="'+esc(v)+'" class="'+(cls||'')+'">'+t+'</button>'}
-function home(){var n=onDate(today).length;box.innerHTML='<div class="card"><b>📅 College Timetable</b><small>Set your classes and track attendance easily</small></div>'+B('add','','+ Add Class','go')+B('open','week','🏛 Weekly Timetable ›','card')+B('open','day','🗓 Today’s Classes ('+n+') ›','card')+B('open','att','📊 Attendance Tracker ›','card')+B('open','hist','🕘 Attendance History ›','card')+(bad?'<small>Saved timetable could not be read, so it is not being overwritten.</small>':'')}
+function home(){var l=onDate(today),left=l.filter(function(x){return !x.r}).length,P=0,T=0;db.subs.forEach(function(u){var t=stats(u);P+=t.P;T+=t.T});
+ function row(v,ic,t,x){return B('open',v,'<span class="ic">'+ic+'</span><span class="mid"><b>'+t+'</b><small>'+x+'</small></span><span>›</span>','nav')}
+ box.innerHTML='<div class="hero">'+ring(meter(P,T))+'<div><b>College Timetable</b><small>'+l.length+' classes today, '+left+' pending</small></div></div>'+B('add','','+ Add Class','go')+row('day','🗓','Today’s Classes','Mark your attendance')+row('week','🏛','Weekly Timetable','Your full week')+row('att','📊','Attendance Tracker','Subject-wise percentage')+row('hist','🕘','Attendance History','Past records')+(bad?'<small>Saved timetable could not be read, so it is not being overwritten.</small>':'')}
 function opts(list,sel,first){return '<option value="">'+first+'</option>'+list.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===sel?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')}
-function recCard(k,c,r,d){var s=r?r.status:'',h='<div class="card"><b>'+esc(r?r.name:name(c.sub))+'</b>'+(d>=today?flag(live().filter(function(c){return c.base===k.split('|')[0]})[0]):'')+'<small>'+d+' • '+tm(c.start)+' – '+tm(c.end)+' ('+dur(c.start,c.end)+')<br>'+TY[c.type]+(c.opt&&c.type!=='X'?' • Optional':'')+'</small><small style="color:'+ST[s][1]+'">● '+ST[s][0]+'</small>';
- if(d<=today)h+='<div class="row">'+['P','A','C',''].map(function(v){return B('mark',k+'~'+d+'~'+v,ST[v][0],v===s?'on':'')}).join('')+'</div>';
- else h+='<div class="row">'+B('mark',k+'~'+d+'~'+(s==='C'?'':'C'),s==='C'?'Restore':'Cancel class')+'</div>';
- return h+'</div>'}
+function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h}
+function badge(n){return '<span class="bdg" style="background:hsl('+hue(n)+',62%,46%)">'+esc(n.charAt(0).toUpperCase())+'</span>'}
+function head(n,line,extra){return '<div class="hd">'+badge(n)+'<div class="mid"><b>'+esc(n)+'</b><small>'+line+'</small></div>'+(extra||'')+'</div>'}
+function recCard(k,c,r,d){var s=r?r.status:'',n=r?r.name:name(c.sub),base=k.split('|')[0],sc=live().filter(function(x){return x.base===base})[0];
+ var h='<div class="card" style="--c:hsl('+hue(n)+',70%,60%)">'+head(n,tm(c.start)+' – '+tm(c.end)+'<br>'+(view==='hist'?d+', ':'')+TY[c.type]+(c.opt&&c.type!=='X'?', optional':''),'<span class="chip" style="color:'+ST[s][1]+'">'+ST[s][0]+'</span>')+(d>=today?flag(sc):'');
+ if(d<=today)h+='<div class="seg">'+['P','A','C',''].map(function(v){return '<button data-a="mark" data-v="'+esc(k+'~'+d+'~'+v)+'"'+(v===s?' style="background:'+ST[v][1]+';color:#12062b;font-weight:bold"':'')+'>'+ST[v][0]+'</button>'}).join('')+'</div>';
+ else h+='<div class="seg">'+B('mark',k+'~'+d+'~'+(s==='C'?'':'C'),s==='C'?'Restore class':'Cancel class')+'</div>';
+ h+='<div class="foot">';
+ if(view==='hist')h+=B('rmrec',k,'Delete record','del');
+ else h+=B('rmday',k,d===today?'Remove for today':'Remove this day','del')+(sc&&d>=today?B('rmcls',k,'Delete class','del'):'');
+ return h+'</div></div>'}
 var subsOpt=function(){return db.subs.map(function(u){return [u.id,u.name]})};
 function draw(){
  home();if(!view){ov.remove();return}
@@ -268,13 +277,14 @@ function draw(){
  if(view==='week'){ORD.forEach(function(d){var l=live().filter(function(c){return !c.date&&c.days.indexOf(d)>=0});if(l.length)h+='<p><b>'+DN[d]+'</b></p>'+l.map(item).join('')});
   var one=live().filter(function(c){return c.date});if(one.length)h+='<p><b>One-time classes</b></p>'+one.map(item).join('');h+=B('add','','+ Add Another Class','go')}
  if(view==='day'){var l=onDate(pick);h+='<small>Date (change to mark or cancel another day)</small><input type="date" id="pick" value="'+pick+'">'+(l.map(function(x){return recCard(x.k,x.c,x.r,pick)}).join('')||'<small>No classes on this date.</small>')}
- if(view==='att'){var AP=0,AT=0,rows=db.subs.map(function(u){var s=stats(u),m=meter(s.P,s.T);AP+=s.P;AT+=s.T;return '<div class="card"><b>'+esc(u.name)+' <span style="float:right;color:'+m.col+'">'+m.v+'</span></b>'+m.bar+'<small>Attended: '+s.P+' | Missed: '+(s.T-s.P)+' | Total: '+s.T+'<br>'+m.msg+'</small></div>'}).join(''),o=meter(AP,AT);
-  h+='<b>Overall Attendance</b><h1 style="color:'+o.col+';margin:6px 0">'+o.v+'</h1>'+o.bar+'<small>Attended: '+AP+' | Missed: '+(AT-AP)+' | Total: '+AT+'<br>'+o.msg+'</small>'+rows}
+ if(view==='att'){var AP=0,AT=0,rows=db.subs.map(function(u){var t=stats(u),m=meter(t.P,t.T);AP+=t.P;AT+=t.T;return '<div class="card" style="--c:'+m.col+'">'+head(u.name,t.P+' attended, '+(t.T-t.P)+' missed, '+t.T+' total','<strong style="color:'+m.col+'">'+m.v+'</strong>')+m.bar+'<small>'+m.msg+'</small><div class="foot">'+B('rmsub',u.id,'Delete subject','del')+'</div></div>'}).join(''),o=meter(AP,AT);
+  h+='<div class="hero">'+ring(o)+'<div><b>Overall attendance</b><small>'+AP+' of '+AT+' classes attended<br>'+o.msg+'</small></div></div>'+rows}
  if(view==='hist'){var ks=Object.keys(db.rec).filter(function(k){var r=db.rec[k];return (!fs||r.sub===fs)&&(!fm||r.date.indexOf(fm)===0)&&(!fd||r.date===fd)}).sort(function(a,b){return db.rec[a].date<db.rec[b].date?1:-1});
   h+='<select id="fs">'+opts(subsOpt(),fs,'All subjects')+'</select><small>Month</small><input type="month" id="fm" value="'+fm+'"><small>Date</small><input type="date" id="fd" value="'+fd+'">'+(ks.map(function(k){var r=db.rec[k];return recCard(k,r,r,r.date)}).join('')||'<small>No records found.</small>')}
  var y=ov.scrollTop;ov.innerHTML=h;document.body.appendChild(ov);ov.scrollTop=y}
 function flag(c){var x=c&&clash(c);return x?'<small style="color:#ff6b6b">⚠ Time clash with '+esc(name(x.sub))+'. Edit or delete one.</small>':''}
-function item(c){return '<div class="card"><b>'+esc(name(c.sub))+'</b>'+flag(c)+'<small>'+days(c)+'<br>'+tm(c.start)+' – '+tm(c.end)+' • '+TY[c.type]+'</small><div class="row">'+B('edit',c.id,'Edit')+B('del',c.id,'Delete')+'</div></div>'}
+function item(c){var n=name(c.sub);return '<div class="card" style="--c:hsl('+hue(n)+',70%,60%)">'+head(n,tm(c.start)+' – '+tm(c.end)+'<br>'+days(c)+', '+TY[c.type])+flag(c)+'<div class="foot">'+B('edit',c.id,'Edit','del')+B('del',c.id,'Delete','del')+'</div></div>'}
+function ring(m){var v=parseFloat(m.v)||0;return '<div class="ring" style="background:conic-gradient('+m.col+' '+v*3.6+'deg,#2c1b55 0)"><span>'+m.v+'</span></div>'}
 function wd(d){return new Date(d+'T12:00').getDay()}
 function clash(a){return live().filter(function(x){
  if(x.base===a.base||(x.date&&x.date<today)||!(x.start<a.end&&a.start<x.end))return false;
@@ -292,6 +302,15 @@ function click(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.datase
  var c=db.sch.filter(function(x){return x.id===v})[0];
  if(a==='edit'){view='add';step=1;F=JSON.parse(JSON.stringify(c));F.nw=''}
  if(a==='del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to delete';return}c.to=ds(new Date(Date.now()-864e5));save()}
+ if(a.indexOf('rm')===0){
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent=a==='rmsub'?'Tap again: erases all its records':'Tap again to confirm';return}
+  var yd=ds(new Date(Date.now()-864e5));db.skip=db.skip||{};
+  if(a==='rmrec')delete db.rec[v];
+  if(a==='rmday'){delete db.rec[v];db.skip[v]=1}
+  if(a==='rmcls'){var kk=v.split('|');db.sch.forEach(function(x){if(x.base===kk[0]&&(!x.to||x.to>=today))x.to=yd});delete db.rec[v]}
+  if(a==='rmsub'){var nm=name(v).toLowerCase();db.sch=db.sch.filter(function(x){return x.sub!==v});for(var q in db.rec)if(db.rec[q].sub===v)delete db.rec[q];db.subs=db.subs.filter(function(x){return x.id!==v});
+   try{localStorage.setItem('mylife_att',JSON.stringify(get('mylife_att',[]).filter(function(x){return x.name.toLowerCase()!==nm})))}catch(e){}if(fs===v)fs=''}
+  save()}
  if(a==='type'){F.type=v;F.opt=v==='X'}
  if(a==='dayt'){var i=F.days.indexOf(+v);i<0?F.days.push(+v):F.days.splice(i,1)}
  if(a==='prev')step--;
