@@ -185,6 +185,26 @@ var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,30);}).ob
 .fday{display:flex;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid #35196e;font-size:14px}.fday i{font-style:normal;font-weight:700;font-size:12px;background:#6d18d9;border-radius:20px;width:44px;text-align:center;padding:6px 0;flex:none}
 .ftro{color:#ffd24d}
 </style>
+<style id="dz-home-premium">
+.dzhead{margin-bottom:0!important;padding-top:4px!important;padding-bottom:4px!important}
+.dzhero{display:flex;flex-direction:column;justify-content:center;min-height:76px;margin:8px 0!important;padding:12px 62px 12px 16px!important;border:1px solid #7c3aed;border-radius:22px;box-shadow:0 0 12px rgba(139,60,255,.3)}
+.dzhero>span{display:none}.dzhero>div{font-size:18px!important;margin:0!important;position:relative}.dzhero>div+div{font-size:11px!important;color:#d6c6ff}
+.dzhero>svg{right:48px!important;width:30%!important;height:100%;opacity:.85}
+.dzgo{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid #7c3aed;background:#2a0b6b;color:#fff;font-size:24px;padding:0}
+.hsteps{display:grid!important;grid-template-columns:36% 1fr 31%!important;align-items:center;gap:0!important;margin:10px 0!important;padding:14px 8px!important;border:1px solid #9d4bff!important;border-radius:24px!important;background:linear-gradient(135deg,#2b0d66,#12072f)!important;box-shadow:0 0 14px rgba(139,60,255,.35)!important;text-align:left}
+.hsteps .hr{width:100%!important;max-width:128px;height:auto!important;aspect-ratio:1;margin:auto;box-sizing:border-box;border-radius:50%;padding:6px!important;background:conic-gradient(#4cc9ff 0,#b04bff calc(var(--p)*1%),#35137a 0)!important;display:flex!important}
+.hsteps .hr>div{flex:1;width:auto!important;height:auto!important;border-radius:50%;background:#16073a!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px}
+.hsteps .hr b{font-size:25px!important;color:#fff}.hsteps .hr small{font-size:10px!important;color:#c4a8ff}
+.hsteps .ht{padding:0 8px!important;min-width:0}.hsteps .ht strong{display:block;font-size:13px;color:#c4a8ff}
+.hsteps .ht small{display:block;font-size:12px!important;color:#c4a8ff;margin:6px 0 10px}
+.hsteps .ht em{display:inline-block;font-style:normal;font-size:12px!important;font-weight:700;color:#fff;padding:9px 10px!important;margin:0!important;border-radius:22px;background:linear-gradient(90deg,#5a10d6,#9d2bff)}
+.hsteps .hs{border-left:1px solid #5b32a8;padding-left:8px;min-width:0}
+.hsteps .hs>div{display:flex;align-items:center;gap:6px;margin:7px 0;font-size:11px;font-weight:700;color:#fff}.hsteps .hs i{font-style:normal;font-size:17px}.hsteps .hs small{display:block;font-size:10px;font-weight:400;color:#c4a8ff}
+.dzai{display:flex;align-items:center;gap:8px;margin:10px 0;padding:14px 10px;border:1px solid #a855f7;border-radius:24px;background:radial-gradient(90% 120% at 100% 0,#5214b8,transparent),linear-gradient(120deg,#2a0b6b,#0f0630);box-shadow:0 0 16px rgba(139,60,255,.4);text-align:left;cursor:pointer}
+.dzai>svg{width:31%;flex:none}.dzai>div{flex:1;min-width:0}.dzai span{display:inline-block;font-size:10px;color:#bbf7d0;background:#0f6b3a;border-radius:12px;padding:3px 9px}
+.dzai b{display:block;font-size:20px;color:#fff;margin:5px 0 2px}.dzai p{margin:0;font-size:11.5px;color:#d6c6ff}.dzai small{display:block;font-size:10px;color:#b9a6e8;margin-top:5px}
+.dzai button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #a855f7;background:#2f0b7a;display:flex;align-items:center;justify-content:center;padding:0}
+</style>
 </body>
 </html>
 <script>
@@ -2724,7 +2744,7 @@ function card(re){return [].filter.call(grid.children,function(c){return re.test
 function go(re){var c=card(re);if(c)c.click();}
 bell.onclick=function(){go(/Daily Life/);};
 var hero=el('div','margin:14px 0 6px;padding:18px;text-align:left;position:relative;overflow:hidden;background:linear-gradient(120deg,#2a0a63,#3c1189)','<svg viewBox="0 0 160 140" style="position:absolute;right:0;bottom:0;width:44%"><circle cx="95" cy="55" r="42" fill="#e9c8ff" opacity=".85"/><path d="M0 140L55 100L80 112L112 92L160 120V140Z" fill="#14063a"/><path d="M100 62a8 8 0 1 1-1 0M93 73q10-4 14 6l4 14l14 6l-3 6l-24-4l-10-2q-3-18 5-26z" fill="#12052e"/></svg><span style="font-size:11px;background:#4c1d95;border-radius:20px;padding:5px 12px;color:#fff">🌟 Keep Going!</span><div style="font-size:23px;font-weight:800;color:#fff;margin:12px 0 4px">Welcome Back 👋</div><div style="font-size:12px;color:#cbb8f5;margin-bottom:12px;position:relative">Your life. Your space. Your control.</div>','vbox');
-var ex=el('button','position:relative','Explore Now →','vbtn');hero.appendChild(ex);ex.onclick=function(){grid.scrollIntoView({behavior:'smooth'});};
+hero.className='dzhero';head.classList.add('dzhead');var ex=el('button','','›','dzgo');ex.setAttribute('aria-label','Explore Now');hero.appendChild(ex);ex.onclick=function(){grid.scrollIntoView({behavior:'smooth'});};
 var stats=el('div','display:flex;padding:12px 4px;margin:12px 0','','vbox');
 var title=el('div','display:flex;justify-content:space-between;align-items:center;margin:16px 0 12px;text-align:left','<div><b style="font-size:19px;color:#fff">My Workspace</b><div style="font-size:11px;color:#b9a6e8">Choose what you want to explore</div></div>');
 var all=el('button','','View All →','vbtn');title.appendChild(all);all.onclick=ex.onclick;
@@ -3092,12 +3112,15 @@ var strip=[].filter.call(document.querySelectorAll('div'),function(e){return e.c
 if(strip){
   var card=$('hsteps',''),mini=$('hmini','');strip.parentNode.insertBefore(card,strip);strip.parentNode.insertBefore(mini,strip);strip.style.setProperty('display','none','important');if(foot)foot.style.setProperty('display','none','important');
   card.onclick=function(){if(foot)foot.click();};
+  mini.style.setProperty('display','none','important');
+  var ai=$('dzai','<svg viewBox="0 0 120 110" aria-hidden="true"><defs><radialGradient id="dzo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e9d5ff"/><stop offset=".35" stop-color="#8b3cff"/><stop offset="1" stop-color="#12043a"/></radialGradient><linearGradient id="dzr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#c04bff"/></linearGradient></defs><ellipse cx="60" cy="96" rx="44" ry="9" fill="#1b0754" stroke="url(#dzr)" stroke-width="2"/><circle cx="60" cy="50" r="32" fill="url(#dzo)" stroke="url(#dzr)" stroke-width="2"/><g fill="none" stroke="url(#dzr)" stroke-width="2"><ellipse cx="60" cy="52" rx="55" ry="17" transform="rotate(-18 60 52)"/><ellipse cx="60" cy="52" rx="50" ry="13" transform="rotate(22 60 52)" opacity=".5"/></g><text x="60" y="59" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="800" fill="#fff">AI</text></svg><div><span>● Active</span><b>DINZO AI</b><p>Your Personal Smart Assistant</p><small>Ask • Plan • Organize • Get Help</small></div><button type="button" aria-label="Open DINZO AI"><svg viewBox="0 0 24 24" width="22" height="22" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M9 6v12M14 3v18M19 9v6"/></svg></button>');
+  strip.parentNode.insertBefore(ai,strip);
+  ai.onclick=function(){var c=[].filter.call(document.querySelectorAll('.grid .card'),function(e){return /DINZO AI|AI Assistant/.test(e.textContent);})[0];if(c)c.click();};
   var last='';
   function home(){
     snap();var x=data(ago(0)),live=x.steps;try{if(window.Native&&Native.stepsState){var s=JSON.parse(Native.stepsState());if(s.left>0)live=s.steps;}}catch(e){}
     var G=goal(),p=Math.min(100,Math.round(live*100/G)),key=live+'|'+G+'|'+streak();if(key===last)return;last=key;
-    card.innerHTML='<div class="hr" style="--p:'+p+'"><div>👟<b>'+live.toLocaleString('en-IN')+'</b><small>/ '+G.toLocaleString('en-IN')+'</small></div></div><div class="ht"><small>Step Counter</small><b>'+p+'%</b><small>Daily goal</small><em>'+(p>=100?'Goal complete!':(G-live).toLocaleString('en-IN')+' to go')+' →</em></div>';
-    mini.innerHTML=[['🔥',Math.round(live*.04),'kcal'],['📍',(live*.000762).toFixed(2),'km'],['⏱',Math.round(live/100)+'m','walk (est.)'],['🏆',streak(),'day streak']].map(function(a){return '<div>'+a[0]+'<b>'+a[1]+'</b><small>'+a[2]+'</small></div>';}).join('');
+    card.innerHTML='<div class="hr" style="--p:'+p+'"><div>👟<b>'+p+'%</b><small>'+live.toLocaleString('en-IN')+' / '+G.toLocaleString('en-IN')+'</small></div></div><div class="ht"><strong>👟 Step Counter</strong><small>Daily Goal · '+p+'%</small><em>'+(p>=100?'Goal complete!':(G-live).toLocaleString('en-IN')+' steps')+' →</em></div><div class="hs">'+[['🔥',Math.round(live*.04)+' kcal'],['📍',(live*.000762).toFixed(2)+' km'],['⏱️',Math.round(live/100)+'m<small>walk (est.)</small>'],['🏆',streak()+' day streak']].map(function(a){return '<div><i>'+a[0]+'</i><span>'+a[1]+'</span></div>';}).join('')+'</div>';
   }
   home();setInterval(home,3000);
 }
