@@ -146,6 +146,25 @@ footer{text-align:center;color:#778397;margin:35px 0;font-size:12px}
 .pmenu:after{content:'Dream Bigger • Achieve More';display:block;text-align:center;color:#b9a6e8;font-size:10px;padding-top:10px}
 </style>
 <style>.dtop .prem,.dtop .gear,.dban,.dtodo,.dprem{display:none!important}</style>
+<style>
+.dzprof{position:fixed;inset:0;z-index:99;background:radial-gradient(90% 35% at 100% 0,#3b0f7a,transparent),#07030f;color:#fff}
+.ph,.who{display:flex;align-items:center;gap:16px;margin:8px 0 14px}.ph h1{margin-right:auto;border-bottom:3px solid #a855f7}.ph button{font-size:22px;padding:8px 12px;border:1px solid #7c3aed;border-radius:14px;background:#1a0a3d}
+.who label{position:relative}.who label span{display:flex;width:92px;height:92px;border-radius:50%;border:3px solid #9d3bff;overflow:hidden;align-items:center;justify-content:center;font-size:44px}.who img{width:100%;height:100%;object-fit:cover}.who i{position:absolute;right:0;bottom:0;font-style:normal}.who b{font-size:21px}.who>div{min-width:0;overflow-wrap:anywhere}
+.dzprof .bar{height:10px;border-radius:9px;background:#2a1160;margin:12px 0 4px}.bar i{display:block;height:100%;border-radius:9px;background:#9d3bff}
+.dzprof .pbox>button{border:0;border-radius:20px;padding:8px 16px;color:#fff}
+.dzprof .pbox>button.pr{display:flex;justify-content:space-between;gap:10px;width:100%;background:none!important;box-shadow:none!important;border-radius:0;border-bottom:1px solid #35196e;padding:14px 2px;font-size:14px}.pr em{font-style:normal;color:#c084fc;text-align:right}
+.ed{float:right}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips span{padding:8px 14px;border:1px solid #6d28d9;border-radius:20px;font-size:13px}
+.dzprof form:not([hidden]){display:flex;gap:8px;margin-top:12px}.dzprof form input{flex:1;min-width:0;padding:12px;border-radius:12px;background:#1d0c42;color:#fff;font-size:16px}.dzprof form button{border:0;border-radius:12px;color:#fff;padding:0 18px}
+.dzset{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.55);color:#fff}.sh{position:absolute;top:60px;right:12px;width:290px;max-height:80vh;overflow:auto;border-radius:20px;padding:14px}.sh>button:first-child{float:right;border:0;background:none;color:#fff;font-size:20px}.sh h2{font-size:20px;margin:0 0 10px}.sh p{color:#cbbcf0;line-height:1.5}
+.sh>button:not(:first-child){display:block;width:100%;text-align:left;color:#fff;font-size:14px}.sh>button.out{text-align:center}
+[data-t="Personal Space"] h1{font-size:32px;color:#fff!important}[data-t="Personal Space"] h1 span{color:#a855f7}
+[data-t="Personal Space"] textarea{border:1px solid #5b21b6!important}
+</style>
+<script>(function(){if(localStorage.getItem('dinzo_lang')!=='hi')return;var D={"Personal":"निजी","Space":"जगह","Your thoughts • Your ideas • Your space":"आपके विचार • आपके आइडिया • आपकी जगह","My Workspace": "मेरा वर्कस्पेस", "Choose what you want to explore": "चुनें कि क्या देखना है", "Welcome Back 👋": "वापसी पर स्वागत 👋", "Explore Now →": "अभी देखें →", "View All →": "सब देखें →", "Home": "होम", "Stats": "आँकड़े", "Goals": "लक्ष्य", "Profile": "प्रोफ़ाइल", "Tasks done": "पूरे काम", "Streak": "लगातार दिन", "Progress": "प्रगति", "← Back": "← वापस", "Daily Life": "दैनिक जीवन", "Routine & Reminders": "रूटीन और रिमाइंडर", "Fitness & Health": "फ़िटनेस और सेहत", "Student Life": "छात्र जीवन", "Classes & Study": "क्लास और पढ़ाई", "Career": "करियर", "Skills & Future": "कौशल और भविष्य", "My Goals": "मेरे लक्ष्य", "Plans & Progress": "योजना और प्रगति", "Personal Space": "निजी जगह", "Notes & Memories": "नोट्स और यादें", "Travel Memories": "यात्रा की यादें", "Places & Trips": "जगहें और यात्राएँ", "Interests": "रुचियाँ", "Music & Hobbies": "संगीत और शौक", "Your smart assistant": "आपका स्मार्ट सहायक", "📝 Notes": "📝 नोट्स", "Save note": "नोट सेव करें", "Write anything here...": "यहाँ कुछ भी लिखें...", "Edit": "बदलें", "Delete": "हटाएँ", "Add": "जोड़ें", "🔥 Habit Tracker": "🔥 आदत ट्रैकर", "📅 Daily Routine": "📅 दिनचर्या", "✅ To-Do List": "✅ काम की सूची", "⏰ Reminders": "⏰ रिमाइंडर", "Build better habits, live a healthier life.": "अच्छी आदतें बनाएँ, स्वस्थ जीवन जिएँ।", "📅 Daily Life": "📅 दैनिक जीवन", "New task...": "नया काम...", "New habit (e.g. Exercise)": "नई आदत (जैसे व्यायाम)", "Routine (e.g. Gym)": "रूटीन (जैसे जिम)", "What should I remind you?": "क्या याद दिलाऊँ?", "Use default beep": "सामान्य बीप रखें", "🔔 Test Alarm": "🔔 अलार्म जाँचें", "Alarm mode": "अलार्म मोड", "Open camera": "कैमरा खोलें", "📷  Open camera   →": "📷  कैमरा खोलें   →", "Take your first photo to start the map.": "नक्शा शुरू करने के लिए पहली फ़ोटो लें।", "🌟 Complete Your Profile": "🌟 प्रोफ़ाइल पूरी करें", "Complete →": "पूरा करें →", "👤 Personal Information": "👤 निजी जानकारी", "First Name": "पहला नाम", "Last Name": "आख़िरी नाम", "School / College": "स्कूल / कॉलेज", "Class / Course": "कक्षा / कोर्स", "Date of Birth": "जन्म तारीख़", "Bio": "परिचय", "Not Added  ›": "नहीं जोड़ा  ›", "🧩 Skills & Interests": "🧩 कौशल और रुचियाँ", "Settings": "सेटिंग्स", "🔔 Notification Settings": "🔔 नोटिफ़िकेशन सेटिंग्स", "🔒 Privacy & Security": "🔒 प्राइवेसी और सुरक्षा", "🎨 Appearance: Purple": "🎨 थीम: पर्पल", "🎨 Appearance: Light": "🎨 थीम: लाइट", "🌐 Language: हिंदी": "🌐 भाषा: हिंदी", "🎧 Help & Support": "🎧 मदद", "ℹ️ About DINZO": "ℹ️ DINZO के बारे में", "Log Out": "लॉग आउट"};
+function run(){var w=document.createTreeWalker(document.body,4),n;while(n=w.nextNode()){var e=n.parentNode,k=n.nodeValue.trim();if(!D[k]||e.tagName==='SCRIPT'||e.tagName==='STYLE')continue;if(e.closest('.card')){if(e.getAttribute('data-hi')!==D[k])e.setAttribute('data-hi',D[k]);}else n.nodeValue=n.nodeValue.replace(k,D[k]);}
+[].forEach.call(document.querySelectorAll('[placeholder]'),function(i){var v=D[i.placeholder];if(v)i.placeholder=v;});}
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,30);}).observe(document.body,{childList:true,subtree:true});run();})();</script>
+<style>.card [data-hi]{font-size:0!important}.card [data-hi]:after{content:attr(data-hi);font-size:13px}</style>
 </body>
 </html>
 <script>
@@ -640,7 +659,7 @@ document.querySelectorAll('.card').forEach(function(old){
     var title=lines[1]||'Page';
     var box=el('div','position:fixed;inset:0;background:radial-gradient(90% 35% at 100% 0,#3b0f7a,transparent),radial-gradient(70% 30% at 0 100%,#2a0a66,transparent),#07030f;color:#fff;padding:24px;z-index:99;font-family:sans-serif;overflow:auto;-webkit-overflow-scrolling:touch');
     box.appendChild(btn('← Back','background:#1d0c42;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px',function(){box.remove();}));
-    box.appendChild(el('h1','margin-top:24px;color:#a855f7',title));
+    box.appendChild(el('h1','margin-top:24px;color:#a855f7',title));box.setAttribute('data-t',title);if(title==='Personal Space'){var th=box.lastChild;th.innerHTML='Personal <span>Space</span>';box.appendChild(el('small','display:block;color:#b9a6e8','Your thoughts • Your ideas • Your space'));}
     if(title==='Daily Life'){daily(box);}
     else if(title==='Student Life'){student(box);}
     else if(title==='My Goals'){goalsUI(box);}
@@ -1645,7 +1664,7 @@ document.addEventListener('click',function(e){
 var K='dinzo_owner';
 function get(){try{return localStorage.getItem(K)||'';}catch(e){return '';}}
 function show(){document.getElementById('greet').textContent='Hello'+(get()?', '+get():'')+' 👋';}
-function ask(){
+function ask(){return;
   var o=document.createElement('div');
   o.style.cssText='position:fixed;inset:0;background:radial-gradient(90% 35% at 100% 0,#3b0f7a,transparent),radial-gradient(70% 30% at 0 100%,#2a0a66,transparent),#07030f;z-index:500;display:flex;flex-direction:column;justify-content:center;padding:28px';
   o.innerHTML='<h1 style="color:#a855f7">Welcome to DINZO</h1><p class="small">Enter your name to continue</p><input maxlength="30" placeholder="Your name" style="margin:18px 0 12px;padding:16px;border:0;border-radius:12px;background:#1d0c42;color:#fff;font-size:17px"><button style="padding:16px;border:0;border-radius:12px;background:#a855f7;font-weight:bold;font-size:17px">Save</button>';
@@ -2165,7 +2184,51 @@ function open(){
   row('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>','Privacy Policy',function(){doc('Privacy Policy');});
   row('<path d="M10 17l5-5-5-5M15 12H3M15 4h5v16h-5"/>','Sign out',async function(){if((await window.dzConfirm('Sign out of DINZO?'))){localStorage.removeItem('dinzo_user');location.reload();}},'#ff7b7b');
 }
-pb.onclick=open;refresh();
+function dzIn(cls,html,par){var d=el('div','','',par);d.className=cls;d.innerHTML=html||'';return d;}
+function dzP(){try{return JSON.parse(localStorage.getItem('dinzo_profile'))||{};}catch(e){return {};}}
+function dzSave(k,v){var p=dzP();p[k]=v;localStorage.setItem('dinzo_profile',JSON.stringify(p));}
+function dzProf(){
+  close();[].forEach.call(document.querySelectorAll('.daily,.dzprof'),function(x){x.remove();});
+  var o=dzIn('daily dzprof','',document.body),p=dzP(),n=(g('dinzo_owner')||'').split(' ');
+  dzIn('ph','<h1 class="pt">Profile</h1><button>⚙️</button>',o).querySelector('button').onclick=dzSet;
+  var who=dzIn('who','<label><span>👤</span><i>📷</i><input type="file" accept="image/*" hidden></label><div><b></b><small></small></div>',o);
+  who.querySelector('b').textContent=g('dinzo_owner')||'Add your name';who.querySelector('small').textContent=g('dinzo_user');
+  if(g('dinzo_photo'))who.querySelector('span').innerHTML='<img src="'+g('dinzo_photo')+'">';
+  who.querySelector('input').onchange=function(){var f=this.files[0];if(!f)return;var i=new Image(),u=URL.createObjectURL(f);i.onload=function(){var v=document.createElement('canvas'),d=Math.min(i.width,i.height);v.width=v.height=200;v.getContext('2d').drawImage(i,(i.width-d)/2,(i.height-d)/2,d,d,0,0,200,200);localStorage.setItem('dinzo_photo',v.toDataURL('image/jpeg',.85));URL.revokeObjectURL(u);refresh();dzProf();};i.src=u;};
+  var F=[['First Name','first',n[0]||''],['Last Name','last',n.slice(1).join(' ')],['School / College','college',p.college],['Class / Course','course',p.course],['Date of Birth','dob',p.dob],['Bio','bio',p.bio]];
+  function edit(f){return async function(){var v=await window.dzPrompt(f[0],f[2]||'');if(v===null)return;v=v.trim().slice(0,100);
+    if(f[1]==='first')localStorage.setItem('dinzo_owner',(v+' '+F[1][2]).trim());else if(f[1]==='last')localStorage.setItem('dinzo_owner',(F[0][2]+' '+v).trim());else dzSave(f[1],v);refresh();dzProf();};}
+  var pc=Math.round(F.filter(function(f){return f[2];}).length*100/F.length);
+  var cp=dzIn('pbox','<b>🌟 Complete Your Profile</b><div class="bar"><i style="width:'+pc+'%"></i></div><small>'+pc+'%</small>',o);
+  var miss=F.filter(function(f){return !f[2];})[0];if(miss){var cb=el('button','','Complete →',cp);cb.onclick=edit(miss);}
+  var info=dzIn('pbox','<b>👤 Personal Information</b>',o);
+  F.forEach(function(f){var r=el('button','','',info);r.innerHTML='<span></span><em></em>';r.className='pr';r.firstChild.textContent=f[0];r.lastChild.textContent=(f[2]||'Not Added')+'  ›';r.onclick=edit(f);});
+  var sk=dzIn('pbox','<b>🧩 Skills & Interests</b><button class="ed">Edit</button><div class="chips"></div><form hidden><input maxlength="30" placeholder="Type a skill or interest"><button>✓</button></form>',o);
+  var list=p.skills||[],box=sk.querySelector('.chips'),fm=sk.querySelector('form'),inp=fm.querySelector('input');
+  function chips(){box.textContent='';list.forEach(function(s,i){var c=el('span','','',box);c.textContent=s+(fm.hidden?'':'  ✕');c.onclick=function(){if(fm.hidden)return;list.splice(i,1);dzSave('skills',list);chips();};});if(!list.length)el('small','','Nothing added yet',box);}
+  sk.querySelector('.ed').onclick=function(){fm.hidden=!fm.hidden;this.textContent=fm.hidden?'Edit':'Done';chips();if(!fm.hidden)inp.focus();};
+  fm.onsubmit=function(e){e.preventDefault();var v=inp.value.trim();if(v&&list.indexOf(v)<0){list.push(v);dzSave('skills',list);chips();}inp.value='';inp.focus();};
+  chips();
+}
+function dzSheet(title){var w=dzIn('dzset','',document.body),c=dzIn('pmenu sh','',w);el('button','','✕',c).onclick=function(){w.remove();};el('h2','',title,c);w.onclick=function(e){if(e.target===w)w.remove();};return {w:w,add:function(t,fn){var b=el('button','',t,c);b.onclick=fn;return b;},c:c};}
+function dzSet(){
+  var s=dzSheet('Settings'),light=g('dinzo_theme')==='light',hi=g('dinzo_lang')==='hi';
+  function sub(t){s.w.remove();return dzSheet(t);}
+  s.add('🔔 Notification Settings',function(){var m=sub('Notification Settings');
+    [['ring','Sound + Vibrate'],['vibrate','Vibrate only'],['silent','Silent']].forEach(function(x){m.add(((g('dinzo_mode')||'ring')===x[0]?'✅ ':'⬜ ')+x[1],function(){localStorage.setItem('dinzo_mode',x[0]);m.w.remove();dzSet();});});
+    if(window.dinzoTones)m.add('🎵 Alarm tones',function(){m.w.remove();window.dinzoTones();});
+    if(window.Notification)m.add('Allow notifications',function(){Notification.requestPermission().then(function(r){alert(r==='granted'?'Notifications allowed.':'Notifications are off. Turn them on in phone settings.');});});});
+  s.add('🔒 Privacy & Security',function(){var m=sub('Privacy & Security');
+    m.add('Privacy Policy',function(){m.w.remove();doc('Privacy Policy');});m.add('Terms & Conditions',function(){m.w.remove();doc('Terms & Conditions');});
+    m.add('Copy backup',function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&!/key|gemini/i.test(k))o[k]=localStorage.getItem(k);}var t=el('textarea','position:fixed;opacity:0','',document.body);t.value=JSON.stringify(o);t.select();document.execCommand('copy');t.remove();alert('Backup copied.');});
+    m.add('Restore backup',async function(){var t=await window.dzPrompt('Paste your backup text');if(!t)return;try{var o=JSON.parse(t);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});location.reload();}catch(e){alert('This backup text is not valid.');}});});
+  s.add('🎨 Appearance: '+(light?'Light':'Purple'),function(){localStorage.setItem('dinzo_theme',light?'dark':'light');document.documentElement.classList.toggle('light',!light);s.w.remove();dzSet();});
+  s.add('🌐 Language: '+(hi?'हिंदी':'English'),function(){var m=sub('Language');[['en','English'],['hi','हिंदी']].forEach(function(x){m.add(x[1],function(){localStorage.setItem('dinzo_lang',x[0]);location.reload();});});});
+  s.add('🎧 Help & Support',function(){var m=sub('Help & Support');el('p','','Close and reopen the app if a page looks wrong. Allow camera, mic and notification permissions for those features.',m.c);});
+  s.add('ℹ️ About DINZO',function(){var m=sub('About DINZO');el('p','','DINZO: Plan • Track • Improve. A study and daily life organiser.',m.c);});
+  s.add('Log Out',async function(){if(await window.dzConfirm('Sign out of DINZO?')){localStorage.removeItem('dinzo_user');location.reload();}}).className='out';
+}
+pb.onclick=dzProf;refresh();
 })();
 </script>
 
@@ -2207,7 +2270,7 @@ function permissions(){
 }
 var timer=setInterval(function(){
   if(!get('dinzo_user'))return;
-  clearInterval(timer);permissions();if(!get('dinzo_profile'))profile();
+  clearInterval(timer);permissions();
 },700);
 })();
 </script>
