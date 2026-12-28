@@ -251,7 +251,7 @@ var view='',F,step,pick=today,fs='',fm='',fd='';
 function B(a,v,t,cls){return '<button data-a="'+a+'" data-v="'+esc(v)+'" class="'+(cls||'')+'">'+t+'</button>'}
 function home(){var n=onDate(today).length;box.innerHTML='<div class="card"><b>📅 College Timetable</b><small>Set your classes and track attendance easily</small></div>'+B('add','','+ Add Class','go')+B('open','week','🏛 Weekly Timetable ›','card')+B('open','day','🗓 Today’s Classes ('+n+') ›','card')+B('open','att','📊 Attendance Tracker ›','card')+B('open','hist','🕘 Attendance History ›','card')+(bad?'<small>Saved timetable could not be read, so it is not being overwritten.</small>':'')}
 function opts(list,sel,first){return '<option value="">'+first+'</option>'+list.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===sel?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')}
-function recCard(k,c,r,d){var s=r?r.status:'',h='<div class="card"><b>'+esc(r?r.name:name(c.sub))+'</b><small>'+d+' • '+tm(c.start)+' – '+tm(c.end)+' ('+dur(c.start,c.end)+')<br>'+TY[c.type]+(c.opt&&c.type!=='X'?' • Optional':'')+'</small><small style="color:'+ST[s][1]+'">● '+ST[s][0]+'</small>';
+function recCard(k,c,r,d){var s=r?r.status:'',h='<div class="card"><b>'+esc(r?r.name:name(c.sub))+'</b>'+(d>=today?flag(live().filter(function(c){return c.base===k.split('|')[0]})[0]):'')+'<small>'+d+' • '+tm(c.start)+' – '+tm(c.end)+' ('+dur(c.start,c.end)+')<br>'+TY[c.type]+(c.opt&&c.type!=='X'?' • Optional':'')+'</small><small style="color:'+ST[s][1]+'">● '+ST[s][0]+'</small>';
  if(d<=today)h+='<div class="row">'+['P','A','C',''].map(function(v){return B('mark',k+'~'+d+'~'+v,ST[v][0],v===s?'on':'')}).join('')+'</div>';
  else h+='<div class="row">'+B('mark',k+'~'+d+'~'+(s==='C'?'':'C'),s==='C'?'Restore':'Cancel class')+'</div>';
  return h+'</div>'}
@@ -273,7 +273,14 @@ function draw(){
  if(view==='hist'){var ks=Object.keys(db.rec).filter(function(k){var r=db.rec[k];return (!fs||r.sub===fs)&&(!fm||r.date.indexOf(fm)===0)&&(!fd||r.date===fd)}).sort(function(a,b){return db.rec[a].date<db.rec[b].date?1:-1});
   h+='<select id="fs">'+opts(subsOpt(),fs,'All subjects')+'</select><small>Month</small><input type="month" id="fm" value="'+fm+'"><small>Date</small><input type="date" id="fd" value="'+fd+'">'+(ks.map(function(k){var r=db.rec[k];return recCard(k,r,r,r.date)}).join('')||'<small>No records found.</small>')}
  var y=ov.scrollTop;ov.innerHTML=h;document.body.appendChild(ov);ov.scrollTop=y}
-function item(c){return '<div class="card"><b>'+esc(name(c.sub))+'</b><small>'+days(c)+'<br>'+tm(c.start)+' – '+tm(c.end)+' • '+TY[c.type]+'</small><div class="row">'+B('edit',c.id,'Edit')+B('del',c.id,'Delete')+'</div></div>'}
+function flag(c){var x=c&&clash(c);return x?'<small style="color:#ff6b6b">⚠ Time clash with '+esc(name(x.sub))+'. Edit or delete one.</small>':''}
+function item(c){return '<div class="card"><b>'+esc(name(c.sub))+'</b>'+flag(c)+'<small>'+days(c)+'<br>'+tm(c.start)+' – '+tm(c.end)+' • '+TY[c.type]+'</small><div class="row">'+B('edit',c.id,'Edit')+B('del',c.id,'Delete')+'</div></div>'}
+function wd(d){return new Date(d+'T12:00').getDay()}
+function clash(a){return live().filter(function(x){
+ if(x.base===a.base||(x.date&&x.date<today)||!(x.start<a.end&&a.start<x.end))return false;
+ if(a.date)return x.date?x.date===a.date:x.days.indexOf(wd(a.date))>=0;
+ return x.date?a.days.indexOf(wd(x.date))>=0:x.days.some(function(d){return a.days.indexOf(d)>=0})})[0]}
+function warn(x){return 'Time clash: '+name(x.sub)+' is already at '+tm(x.start)+' – '+tm(x.end)+' ('+days(x)+'). Choose another time.'}
 function read(){var q=function(i){return ov.querySelector('#'+i)};
  if(step===1&&q('fsub')){F.sub=q('fsub').value;F.nw=q('fnew').value.trim();F.opt=F.type==='X'||!!(q('fopt')&&q('fopt').checked)}
  if(step===2&&q('fdate'))F.date=q('fdate').value;
@@ -288,9 +295,9 @@ function click(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.datase
  if(a==='type'){F.type=v;F.opt=v==='X'}
  if(a==='dayt'){var i=F.days.indexOf(+v);i<0?F.days.push(+v):F.days.splice(i,1)}
  if(a==='prev')step--;
- if(a==='next'){if(step===1&&!F.sub&&!F.nw)return alert('Choose or add a subject.');if(step===2&&!F.date&&!F.days.length)return alert('Select at least one day or a date.');if(step===3&&!(F.start&&F.end>F.start))return alert('End time must be after start time.');step++}
+ if(a==='next'){if(step===1&&!F.sub&&!F.nw)return alert('Choose or add a subject.');if(step===2&&!F.date&&!F.days.length)return alert('Select at least one day or a date.');if(step===3&&!(F.start&&F.end>F.start))return alert('End time must be after start time.');if(step===3){var q=clash(F);if(q)return alert(warn(q))}step++}
  if(a==='save'){var u=F.nw?sub(F.nw).id:F.sub;
-  if(live().some(function(x){return x.base!==F.base&&x.sub===u&&x.start===F.start&&(F.date?x.date===F.date:x.days.some(function(d){return F.days.indexOf(d)>=0}))}))return alert('This class is already in your timetable.');
+  var q=clash({base:F.base,date:F.date,days:F.days,start:F.start,end:F.end});if(q)return alert(warn(q));
   var i=uid(),old=db.sch.filter(function(x){return x.id===F.id})[0];
   if(old)old.to=ds(new Date(Date.now()-864e5));
   db.sch.push({id:i,base:F.base||i,sub:u,type:F.type,opt:F.opt,days:F.date?[]:F.days,date:F.date,start:F.start,end:F.end,from:today,to:''});save();step=5}
