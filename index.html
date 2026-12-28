@@ -206,6 +206,104 @@ var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,30);}).ob
 .dzai b{display:block;white-space:nowrap;font-size:18px;color:#fff;margin:5px 0 2px}.dzai p{margin:0;font-size:11.5px;color:#d6c6ff}.dzai small{display:block;font-size:10px;color:#b9a6e8;margin-top:5px}
 .dzai button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #a855f7;background:#2f0b7a;display:flex;align-items:center;justify-content:center;padding:0}
 </style>
+<script>
+/* DINZO Timetable + Attendance */
+function dzTT(p){
+var K='dz_tt2',DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ORD=[1,2,3,4,5,6,0],TY={R:'Regular (College)',O:'Online (Live Class)',X:'Optional'},ST={P:['Present','#3fdc8a'],A:['Absent','#ff6b6b'],C:['Cancelled','#9a8fb8'],'':['Pending','#f5c451']};
+function z(n){return ('0'+n).slice(-2)}
+function ds(d){return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var today=ds(new Date()),raw=localStorage.getItem(K),db,bad=false;
+try{db=raw?JSON.parse(raw):null}catch(e){bad=true}
+function save(){if(bad)return;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('Could not save. Phone storage may be full.')}}
+function sub(n){var f=db.subs.filter(function(x){return x.name.toLowerCase()===n.toLowerCase()})[0];if(!f){f={id:uid(),name:n};db.subs.push(f)}return f}
+function name(id){var f=db.subs.filter(function(x){return x.id===id})[0];return f?f.name:''}
+if(!db){db={subs:[],sch:[],rec:{}};
+ get('mylife_att',[]).forEach(function(a){sub(a.name)});
+ get('mylife_tt',[]).forEach(function(c){var u=sub(c.sub),t=c.time||'09:00',h=+t.slice(0,2),e=h<23?z(h+1)+t.slice(2):'23:59';
+  var g=db.sch.filter(function(x){return x.sub===u.id&&x.start===t})[0];
+  if(!g){var i=uid();g={id:i,base:i,sub:u.id,type:'R',opt:false,days:[],date:'',start:t,end:e,from:today,to:''};db.sch.push(g)}
+  if(g.days.indexOf(c.day)<0)g.days.push(c.day);
+  if(c.m&&c.m.indexOf(today)===0)db.rec[g.base+'|'+today]={id:uid(),sub:u.id,name:u.name,date:today,start:t,end:e,type:'R',opt:false,status:c.m.slice(-1)==='p'?'P':'A',at:Date.now(),old:true}});
+ save()}
+get('mylife_att',[]).forEach(function(a){sub(a.name)});
+
+function esc(v){return String(v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function tm(t){var h=+t.slice(0,2);return z(h%12||12)+':'+t.slice(3)+(h<12?' AM':' PM')}
+function dur(a,b){var m=b.slice(0,2)*60+ +b.slice(3)-(a.slice(0,2)*60+ +a.slice(3)),h=Math.floor(m/60);return (h?h+' hr ':'')+(m%60?m%60+' min':'')}
+function days(c){return c.date?'One time: '+c.date:ORD.filter(function(d){return c.days.indexOf(d)>=0}).map(function(d){return DN[d]}).join(', ')}
+function live(){return db.sch.filter(function(c){return !c.to||c.to>=today}).sort(function(a,b){return a.start<b.start?-1:1})}
+function onDate(d){var w=new Date(d+'T12:00').getDay(),out=[],seen={};
+ db.sch.forEach(function(c){if(c.date?c.date===d:(c.days.indexOf(w)>=0&&c.from<=d&&(!c.to||c.to>=d))){var k=c.base+'|'+d,r=db.rec[k];seen[k]=1;out.push({k:k,c:r||{sub:c.sub,start:c.start,end:c.end,type:c.type,opt:c.opt},r:r})}});
+ for(var k in db.rec)if(db.rec[k].date===d&&!seen[k])out.push({k:k,c:db.rec[k],r:db.rec[k]});
+ return out.sort(function(a,b){return a.c.start<b.c.start?-1:1})}
+function stats(u){var P=0,T=0;
+ get('mylife_att',[]).forEach(function(a){if(a.name.toLowerCase()===u.name.toLowerCase()){P+=a.a;T+=a.t}});
+ for(var k in db.rec){var r=db.rec[k];if(r.sub===u.id&&!r.old&&!r.opt&&(r.status==='P'||r.status==='A')){T++;if(r.status==='P')P++}}
+ return {P:P,T:T}}
+function meter(P,T){var v=T?Math.round(P*1000/T)/10:0,ok=4*P>=3*T;return {v:T?v+'%':'--',col:ok?'#3fdc8a':'#f5c451',bar:'<div class="tbar"><i style="width:'+v+'%;background:'+(ok?'#3fdc8a':'#f5c451')+'"></i></div>',msg:!T?'No classes marked yet.':ok?'You can miss '+Math.floor((4*P-3*T)/3)+' more classes (75% minimum).':'Low attendance: attend the next '+(3*T-4*P)+' classes to reach 75%.'}}
+
+if(!document.getElementById('ttcss')){var st=document.createElement('style');st.id='ttcss';st.textContent='.tt{color:#f3eeff}.tov{position:fixed;inset:0;z-index:9999;background:#0d0524;overflow:auto;padding:16px 16px 60px;box-sizing:border-box}.tt button,.tt input,.tt select{font:inherit;color:#fff;border-radius:14px;border:1px solid #5b21b6;background:#180a38;padding:12px;box-sizing:border-box;color-scheme:dark}.tt input,.tt select{width:100%;margin:6px 0}.tt input[type=checkbox]{width:auto}.tt .card{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:1px solid #6d28d9;border-radius:16px;background:#180a38;box-shadow:0 0 10px #7c3aed40}.tt .go,.tt .on{background:linear-gradient(90deg,#7c16ff,#9b3bff);border-color:#a855f7}.tt .go{display:block;width:100%;margin:12px 0;font-weight:bold}.tt .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.tt small{display:block;color:#b9a6e8;margin-top:4px}.tbar{height:8px;background:#2c1b55;border-radius:8px;margin:8px 0}.tbar i{display:block;height:100%;border-radius:8px}';document.head.appendChild(st)}
+
+var box=document.createElement('div'),ov=document.createElement('div');box.className='tt';ov.className='tt tov';p.appendChild(box);
+var view='',F,step,pick=today,fs='',fm='',fd='';
+function B(a,v,t,cls){return '<button data-a="'+a+'" data-v="'+esc(v)+'" class="'+(cls||'')+'">'+t+'</button>'}
+function home(){var n=onDate(today).length;box.innerHTML='<div class="card"><b>📅 College Timetable</b><small>Set your classes and track attendance easily</small></div>'+B('add','','+ Add Class','go')+B('open','week','🏛 Weekly Timetable ›','card')+B('open','day','🗓 Today’s Classes ('+n+') ›','card')+B('open','att','📊 Attendance Tracker ›','card')+B('open','hist','🕘 Attendance History ›','card')+(bad?'<small>Saved timetable could not be read, so it is not being overwritten.</small>':'')}
+function opts(list,sel,first){return '<option value="">'+first+'</option>'+list.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===sel?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')}
+function recCard(k,c,r,d){var s=r?r.status:'',h='<div class="card"><b>'+esc(r?r.name:name(c.sub))+'</b><small>'+d+' • '+tm(c.start)+' – '+tm(c.end)+' ('+dur(c.start,c.end)+')<br>'+TY[c.type]+(c.opt&&c.type!=='X'?' • Optional':'')+'</small><small style="color:'+ST[s][1]+'">● '+ST[s][0]+'</small>';
+ if(d<=today)h+='<div class="row">'+['P','A','C',''].map(function(v){return B('mark',k+'~'+d+'~'+v,ST[v][0],v===s?'on':'')}).join('')+'</div>';
+ else h+='<div class="row">'+B('mark',k+'~'+d+'~'+(s==='C'?'':'C'),s==='C'?'Restore':'Cancel class')+'</div>';
+ return h+'</div>'}
+var subsOpt=function(){return db.subs.map(function(u){return [u.id,u.name]})};
+function draw(){
+ home();if(!view){ov.remove();return}
+ var T={add:F&&F.base?'Edit Class':'Add Class',week:'Weekly Timetable',day:'Today’s Classes',att:'Attendance Tracker',hist:'Attendance History'},h='<div class="row">'+B('back','','‹')+'<h3 style="margin:8px">'+T[view]+'</h3></div>';
+ if(view==='add'){
+  if(step===1)h+='<b>Select Subject</b><select id="fsub">'+opts(subsOpt(),F.sub,'Choose subject')+'</select><input id="fnew" placeholder="Or add a new subject" value="'+esc(F.nw)+'"><p><b>Select Class Type</b></p>'+['R','O','X'].map(function(t){return B('type',t,TY[t]+(t==='X'?'<small>Doesn’t affect attendance</small>':''),'card '+(F.type===t?'on':''))}).join('')+(F.type==='O'?'<label><input type="checkbox" id="fopt"'+(F.opt?' checked':'')+'> This online class is optional</label>':'')+B('next','','Next →','go');
+  if(step===2)h+='<b>Select Days</b><div class="row">'+ORD.map(function(d){return B('dayt',d,DN[d],F.days.indexOf(d)>=0?'on':'')}).join('')+'</div><small>Or choose a date for a one-time class</small><input type="date" id="fdate" value="'+F.date+'">'+B('next','','Next →','go');
+  if(step===3)h+='<b>Set Time</b><small>Start</small><input type="time" id="fst" value="'+F.start+'"><small>End</small><input type="time" id="fen" value="'+F.end+'">'+B('next','','Next →','go');
+  if(step===4)h+='<div class="card"><b>'+esc(F.nw||name(F.sub))+'</b><small>'+TY[F.type]+(F.opt?' • Optional':'')+'<br>Days: '+days(F)+'<br>Time: '+tm(F.start)+' – '+tm(F.end)+'<br>Duration: '+dur(F.start,F.end)+'</small></div>'+B('prev','','Back')+B('save','','Save','go');
+  if(step===5)h+='<div class="card" style="text-align:center"><h1>✅</h1><b>Class saved successfully!</b></div>'+B('open','week','Done','go')}
+ if(view==='week'){ORD.forEach(function(d){var l=live().filter(function(c){return !c.date&&c.days.indexOf(d)>=0});if(l.length)h+='<p><b>'+DN[d]+'</b></p>'+l.map(item).join('')});
+  var one=live().filter(function(c){return c.date});if(one.length)h+='<p><b>One-time classes</b></p>'+one.map(item).join('');h+=B('add','','+ Add Another Class','go')}
+ if(view==='day'){var l=onDate(pick);h+='<small>Date (change to mark or cancel another day)</small><input type="date" id="pick" value="'+pick+'">'+(l.map(function(x){return recCard(x.k,x.c,x.r,pick)}).join('')||'<small>No classes on this date.</small>')}
+ if(view==='att'){var AP=0,AT=0,rows=db.subs.map(function(u){var s=stats(u),m=meter(s.P,s.T);AP+=s.P;AT+=s.T;return '<div class="card"><b>'+esc(u.name)+' <span style="float:right;color:'+m.col+'">'+m.v+'</span></b>'+m.bar+'<small>Attended: '+s.P+' | Missed: '+(s.T-s.P)+' | Total: '+s.T+'<br>'+m.msg+'</small></div>'}).join(''),o=meter(AP,AT);
+  h+='<b>Overall Attendance</b><h1 style="color:'+o.col+';margin:6px 0">'+o.v+'</h1>'+o.bar+'<small>Attended: '+AP+' | Missed: '+(AT-AP)+' | Total: '+AT+'<br>'+o.msg+'</small>'+rows}
+ if(view==='hist'){var ks=Object.keys(db.rec).filter(function(k){var r=db.rec[k];return (!fs||r.sub===fs)&&(!fm||r.date.indexOf(fm)===0)&&(!fd||r.date===fd)}).sort(function(a,b){return db.rec[a].date<db.rec[b].date?1:-1});
+  h+='<select id="fs">'+opts(subsOpt(),fs,'All subjects')+'</select><small>Month</small><input type="month" id="fm" value="'+fm+'"><small>Date</small><input type="date" id="fd" value="'+fd+'">'+(ks.map(function(k){var r=db.rec[k];return recCard(k,r,r,r.date)}).join('')||'<small>No records found.</small>')}
+ var y=ov.scrollTop;ov.innerHTML=h;document.body.appendChild(ov);ov.scrollTop=y}
+function item(c){return '<div class="card"><b>'+esc(name(c.sub))+'</b><small>'+days(c)+'<br>'+tm(c.start)+' – '+tm(c.end)+' • '+TY[c.type]+'</small><div class="row">'+B('edit',c.id,'Edit')+B('del',c.id,'Delete')+'</div></div>'}
+function read(){var q=function(i){return ov.querySelector('#'+i)};
+ if(step===1&&q('fsub')){F.sub=q('fsub').value;F.nw=q('fnew').value.trim();F.opt=F.type==='X'||!!(q('fopt')&&q('fopt').checked)}
+ if(step===2&&q('fdate'))F.date=q('fdate').value;
+ if(step===3&&q('fst')){F.start=q('fst').value;F.end=q('fen').value}}
+function click(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;if(view==='add')read();
+ if(a==='open'){view=v;if(v==='day')pick=today}
+ if(a==='back'){if(view==='add'&&step>1&&step<5)step--;else view=''}
+ if(a==='add'){view='add';step=1;F={sub:'',nw:'',type:'R',opt:false,days:[],date:'',start:'09:00',end:'10:00'}}
+ var c=db.sch.filter(function(x){return x.id===v})[0];
+ if(a==='edit'){view='add';step=1;F=JSON.parse(JSON.stringify(c));F.nw=''}
+ if(a==='del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to delete';return}c.to=ds(new Date(Date.now()-864e5));save()}
+ if(a==='type'){F.type=v;F.opt=v==='X'}
+ if(a==='dayt'){var i=F.days.indexOf(+v);i<0?F.days.push(+v):F.days.splice(i,1)}
+ if(a==='prev')step--;
+ if(a==='next'){if(step===1&&!F.sub&&!F.nw)return alert('Choose or add a subject.');if(step===2&&!F.date&&!F.days.length)return alert('Select at least one day or a date.');if(step===3&&!(F.start&&F.end>F.start))return alert('End time must be after start time.');step++}
+ if(a==='save'){var u=F.nw?sub(F.nw).id:F.sub;
+  if(live().some(function(x){return x.base!==F.base&&x.sub===u&&x.start===F.start&&(F.date?x.date===F.date:x.days.some(function(d){return F.days.indexOf(d)>=0}))}))return alert('This class is already in your timetable.');
+  var i=uid(),old=db.sch.filter(function(x){return x.id===F.id})[0];
+  if(old)old.to=ds(new Date(Date.now()-864e5));
+  db.sch.push({id:i,base:F.base||i,sub:u,type:F.type,opt:F.opt,days:F.date?[]:F.days,date:F.date,start:F.start,end:F.end,from:today,to:''});save();step=5}
+ if(a==='mark'){var m=v.split('~'),k=m[0],d=m[1],s=m[2],x=onDate(d).filter(function(y){return y.k===k})[0],r=db.rec[k];
+  if(x){if(r&&r.old)return alert('This mark was saved by the old tracker and stays as it is.');
+   if(!s)delete db.rec[k];else db.rec[k]={id:r?r.id:uid(),sub:x.c.sub,name:r?r.name:name(x.c.sub),date:d,start:x.c.start,end:x.c.end,type:x.c.type,opt:x.c.opt,status:s,at:Date.now()};save()}}
+ draw()}
+box.onclick=click;ov.onclick=click;
+ov.onchange=function(e){var i=e.target.id,v=e.target.value;if(i==='pick'){pick=v||today}else if(i==='fs')fs=v;else if(i==='fm')fm=v;else if(i==='fd')fd=v;else return;draw()};
+var prev=document.querySelector('body>.tov');if(prev)prev.remove();
+home();
+}
+</script>
 </body>
 </html>
 <script>
@@ -479,110 +577,7 @@ function student(p){
     saveAtt();saveTT();drawTT();drawAtt();
   }
 
-  /* --- Timetable --- */
-  var ttBox=section(p,'🕒 College Timetable');
-  var sel=el('select',fldCss+';flex:1');
-  [1,2,3,4,5,6,0].forEach(function(d){var o=el('option',null,DAYS[d]);o.value=d;sel.appendChild(o);});
-  sel.value=now.getDay();
-  var tm=el('input',fldCss+';width:110px');tm.type='time';
-  var line=el('div','display:flex;gap:8px;margin-bottom:8px');
-  line.appendChild(sel);line.appendChild(tm);ttBox.appendChild(line);
-  var ttBar=addBar(ttBox,'Subject (e.g. Maths)');
-  var todayBox=el('div'),weekBox=el('div');
-  ttBox.appendChild(todayBox);ttBox.appendChild(weekBox);
-
-  function drawTT(){
-    todayBox.innerHTML='';weekBox.innerHTML='';
-    var td=tt.filter(function(x){return x.day===now.getDay();}).sort(byTime);
-    todayBox.appendChild(el('h4','margin:14px 0 8px','Today’s classes ('+DAYS[now.getDay()]+')'));
-    if(!td.length){todayBox.appendChild(el('p','color:#6b7488;font-size:14px','No classes added for today.'));}
-    td.forEach(function(it){
-      var r=row();
-      r.appendChild(el('span','color:#a855f7;font-weight:bold',it.time||'--'));
-      r.appendChild(el('span','flex:1',it.sub));
-      var m=(it.m&&it.m.indexOf(today)===0)?it.m.slice(-1):'';
-      if(m){
-        r.appendChild(el('span','font-size:13px;color:'+(m==='p'?'#3fb37f':'#ff6b6b'),m==='p'?'✔ Present':'✖ Absent'));
-        r.appendChild(btn('↩',smCss,function(){unmark(it);}));
-      }else{
-        r.appendChild(btn('P',pCss,function(){mark(it,true);}));
-        r.appendChild(btn('A',aCss,function(){mark(it,false);}));
-      }
-      todayBox.appendChild(r);
-    });
-    weekBox.appendChild(el('h4','margin:18px 0 8px','Full week'));
-    [1,2,3,4,5,6,0].forEach(function(d){
-      var list=tt.filter(function(x){return x.day===d;}).sort(byTime);
-      if(!list.length){return;}
-      weekBox.appendChild(el('p','color:#b9a6e8;font-size:14px;margin:10px 0 6px',DAYS[d]));
-      list.forEach(function(it){
-        var r=row();
-        r.appendChild(el('span','color:#a855f7;font-weight:bold',it.time||'--'));
-        r.appendChild(el('span','flex:1',it.sub));
-        r.appendChild(btn('✕',xCss,function(){tt.splice(tt.indexOf(it),1);saveTT();drawTT();}));
-        weekBox.appendChild(r);
-      });
-    });
-  }
-  ttBar.btn.onclick=function(){
-    var v=ttBar.input.value.trim();if(!v){return;}
-    tt.push({day:parseInt(sel.value,10),time:tm.value,sub:v,m:''});
-    ttBar.input.value='';saveTT();drawTT();
-  };
-
-  /* --- Attendance --- */
-  var aBox=section(p,'📊 Attendance Tracker');
-  var numRow=el('div','display:flex;gap:8px;margin-bottom:8px');
-  var na=el('input',fldCss+';flex:1');na.type='number';na.placeholder='Classes attended';
-  var nt=el('input',fldCss+';flex:1');nt.type='number';nt.placeholder='Total classes';
-  numRow.appendChild(na);numRow.appendChild(nt);aBox.appendChild(numRow);
-  var aBar=addBar(aBox,'Subject name');
-  note(aBox,'The two boxes above are optional. Use them to add existing attendance.');
-  var overall=el('div'),aList=el('div');
-  aBox.appendChild(overall);aBox.appendChild(aList);
-
-  function drawAtt(){
-    aList.innerHTML='';overall.innerHTML='';
-    var sa=0,st=0;
-    att.forEach(function(s){sa+=s.a;st+=s.t;});
-    if(st){overall.appendChild(el('p','margin:14px 0;font-size:16px','Overall: '+(Math.round(sa*1000/st)/10)+'%  ('+sa+' / '+st+' classes)'));}
-    att.forEach(function(s,i){
-      if(!s.miss){s.miss=[];}
-      var pct=s.t?Math.round(s.a*1000/s.t)/10:0;
-      var ok=(s.a*4>=s.t*3);
-      var card=el('div','background:#160a33;padding:14px;border-radius:12px;margin-bottom:12px');
-      var top=el('div','display:flex;align-items:center;gap:10px');
-      top.appendChild(el('span','flex:1;font-size:17px;font-weight:bold',s.name));
-      top.appendChild(el('span','font-size:20px;font-weight:bold;color:'+(s.t?(ok?'#3fb37f':'#ff6b6b'):'#b9a6e8'),s.t?pct+'%':'--'));
-      top.appendChild(btn('✕',xCss,function(){att.splice(i,1);saveAtt();drawAtt();}));
-      card.appendChild(top);
-      card.appendChild(el('p','color:#b9a6e8;font-size:14px;margin:6px 0','Attended: '+s.a+'  |  Missed: '+(s.t-s.a)+'  |  Total: '+s.t));
-      var msg;
-      if(!s.t){msg='No classes marked yet.';}
-      else if(ok){msg='Safe: you can miss '+Math.floor((4*s.a-3*s.t)/3)+' more classes (75% minimum).';}
-      else{msg='At risk: attend the next '+(3*s.t-4*s.a)+' classes to reach 75%.';}
-      card.appendChild(el('p','font-size:14px;margin:0 0 6px;color:'+((ok||!s.t)?'#b9a6e8':'#a855f7'),msg));
-      if(s.miss.length){card.appendChild(el('p','color:#6b7488;font-size:13px;margin:0 0 8px','Missed on: '+s.miss.slice(-6).map(fmt).join(', ')));}
-      var bw=el('div','display:flex;gap:8px;margin-top:8px');
-      bw.appendChild(btn('Present',pCss,function(){s.a++;s.t++;s.last='p';saveAtt();drawAtt();}));
-      bw.appendChild(btn('Absent',aCss,function(){s.t++;s.miss.push(today);s.last='a';saveAtt();drawAtt();}));
-      bw.appendChild(btn('↩ Undo',smCss+';font-size:14px',function(){
-        if(s.last==='p'){s.a=Math.max(0,s.a-1);s.t=Math.max(0,s.t-1);}
-        else if(s.last==='a'){s.t=Math.max(0,s.t-1);s.miss.pop();}
-        s.last='';saveAtt();drawAtt();
-      }));
-      card.appendChild(bw);
-      aList.appendChild(card);
-    });
-  }
-  aBar.btn.onclick=function(){
-    var v=aBar.input.value.trim();if(!v){return;}
-    if(findSub(v)){aBar.input.value='';return;}
-    var a=Math.max(0,parseInt(na.value,10)||0);
-    var t=Math.max(parseInt(nt.value,10)||0,a);
-    att.push({name:v,a:a,t:t,miss:[],last:''});
-    aBar.input.value='';na.value='';nt.value='';saveAtt();drawAtt();
-  };
+  dzTT(p);
 
   /* --- Study planner --- */
   var sBox=section(p,'📚 Study Planner');
@@ -616,7 +611,7 @@ function student(p){
     sBar.input.value='';sd.value='';saveStudy();drawStudy();
   };
 
-  drawTT();drawAtt();drawStudy();
+  drawStudy();
 }
 
 /* ================= GOALS ================= */
