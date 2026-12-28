@@ -108,7 +108,7 @@ footer{text-align:center;color:#778397;margin:35px 0;font-size:12px}
 <div class="card"><div class="emoji">📔</div><b>Personal Space</b><p>Notes & Memories</p></div>
 <div class="card"><div class="emoji">✈️</div><b>Travel</b><p>Places & Trips</p></div>
 <div class="card"><div class="emoji">🎮</div><b>Interests</b><p>Music & Hobbies</p></div>
-<div class="card"><div class="emoji">🤖</div><b>DINZO AI</b><p>Your smart assistant</p></div>
+<div class="card"><div class="emoji">🤖</div><b>DINZO CORE</b><p>Your smart assistant</p></div>
 </div>
 
 
@@ -202,7 +202,8 @@ var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,30);}).ob
 .hsteps .hs>div{display:flex;align-items:center;gap:6px;margin:7px 0;font-size:11px;font-weight:700;color:#fff}.hsteps .hs i{font-style:normal;font-size:17px}.hsteps .hs small{display:block;font-size:10px;font-weight:400;color:#c4a8ff}
 .dzai{display:flex;align-items:center;gap:8px;margin:10px 0;padding:14px 10px;border:1px solid #a855f7;border-radius:24px;background:radial-gradient(90% 120% at 100% 0,#5214b8,transparent),linear-gradient(120deg,#2a0b6b,#0f0630);box-shadow:0 0 16px rgba(139,60,255,.4);text-align:left;cursor:pointer}
 .dzai>svg{width:31%;flex:none}.dzai>div{flex:1;min-width:0}.dzai span{display:inline-block;font-size:10px;color:#bbf7d0;background:#0f6b3a;border-radius:12px;padding:3px 9px}
-.dzai b{display:block;font-size:20px;color:#fff;margin:5px 0 2px}.dzai p{margin:0;font-size:11.5px;color:#d6c6ff}.dzai small{display:block;font-size:10px;color:#b9a6e8;margin-top:5px}
+.hsteps .ht{padding:0 4px!important}.hsteps .ht em{white-space:nowrap;font-size:10.5px!important;padding:9px 7px!important}
+.dzai b{display:block;white-space:nowrap;font-size:18px;color:#fff;margin:5px 0 2px}.dzai p{margin:0;font-size:11.5px;color:#d6c6ff}.dzai small{display:block;font-size:10px;color:#b9a6e8;margin-top:5px}
 .dzai button{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #a855f7;background:#2f0b7a;display:flex;align-items:center;justify-content:center;padding:0}
 </style>
 </body>
@@ -1845,7 +1846,7 @@ function keep(k,v){try{s(k,v);}catch(e){alert('Phone storage is full. Clear AI c
 function mk(tag,css,text,par){var e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;if(par)par.appendChild(e);return e;}
 var BT='border:0;border-radius:14px;background:#1d0c42;color:#fff;font-size:16px;padding:14px;';
 var POLICY=['Stored on your phone: Chat history (last 100 messages) and AI memory are saved in this app on this device. They stay after sign out until you delete them.',
-'Sent to the server: Your message and the time go to the DINZO AI server on Cloudflare. If sharing is on, recent chat (when history is on) and saved memory (when memory is on) are sent too.',
+'Sent to the server: Your message and the time go to the DINZO CORE server on Cloudflare. If sharing is on, recent chat (when history is on) and saved memory (when memory is on) are sent too.',
 'Your control: You can turn each feature off, delete single memories, or clear everything.',
 'Backup: DINZO backup text includes your AI chat and memory. Do not share it.',
 'Caution: Do not tell the AI passwords, OTPs or bank details. Answers can be wrong.'];
@@ -1910,7 +1911,7 @@ function settings(refresh){
 function open(){
   var o=mk('div','position:fixed;inset:0;background:radial-gradient(90% 35% at 100% 0,#3b0f7a,transparent),radial-gradient(70% 30% at 0 100%,#2a0a66,transparent),#07030f;color:#fff;z-index:300;display:flex;flex-direction:column;padding:16px','',document.body);o.id='dai';
   var top=mk('div','display:flex;gap:10px;align-items:center','',o);
-  var gear=mk('button',BT,'☰',top);mk('b','flex:1;color:#a855f7;font-size:20px','🤖 DINZO AI',top);
+  var gear=mk('button',BT,'☰',top);mk('b','flex:1;color:#a855f7;font-size:20px','◈ DINZO CORE',top);
   mk('button',BT,'✕',top).onclick=function(){o.remove();};
   var log=mk('div','flex:1;overflow:auto;margin:12px 0;min-height:0','',o);
   var t=mk('textarea',BT+'width:100%;height:70px;flex:none','',o);t.placeholder='Ask or tell me anything about your day';
@@ -1922,7 +1923,7 @@ function open(){
     log.scrollTop=log.scrollHeight;return d;
   }
   function record(who,text){if(!cfg().hist)return;var a=g(CK,[]);a.push({r:who,t:text,at:Date.now()});keep(CK,a.slice(-100));}
-  function draw(){log.textContent='';var a=g(CK,[]);if(!a.length)bubble('ai',"Hello! I'm DINZO AI. Ask or tell me anything.");a.forEach(function(m){bubble(m.r,m.t);});}
+  function draw(){log.textContent='';var a=g(CK,[]);if(!a.length)bubble('ai',"Hello! I'm DINZO CORE. Ask or tell me anything.");a.forEach(function(m){bubble(m.r,m.t);});}
   function say(text){
     if(!cfg().voice||!window.speechSynthesis)return;
     var clean=String(text).replace(/[\u2190-\u2BFF\uD800-\uDFFF\uFE0F•]/g,'').trim();if(!clean)return;
@@ -1955,7 +1956,7 @@ function open(){
       var done=ctl?acts.map(run).filter(Boolean):[];
       var note=done.length?'\n\n'+done.join('\n'):j.quiet?'':!ctl&&acts.length?'\n\n(App control is OFF. Nothing was saved.)':'\n\n(Nothing was saved.)';
       var rep=fem(j.reply);wait.textContent=rep+note;record('ai',wait.textContent);say(rep);
-    }).catch(function(){wait.textContent='Could not reach DINZO AI. Please check your internet.';}).then(function(){go.disabled=false;log.scrollTop=log.scrollHeight;});
+    }).catch(function(){wait.textContent='Could not reach DINZO CORE. Please check your internet.';}).then(function(){go.disabled=false;log.scrollTop=log.scrollHeight;});
   }
   gear.onclick=function(){settings(draw);};go.onclick=send;
   mic.onclick=function(){
@@ -1964,7 +1965,7 @@ function open(){
   };
   draw();
 }
-window.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.card');if(c&&/AI Assistant|DINZO AI/.test(c.innerText)){e.stopPropagation();e.preventDefault();open();}},true);
+window.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.card');if(c&&/AI Assistant|DINZO CORE/.test(c.innerText)){e.stopPropagation();e.preventDefault();open();}},true);
 })();
 </script>
 
@@ -2096,8 +2097,8 @@ function refresh(){
   document.getElementById('greet').textContent='Hello'+(g('dinzo_owner')?', '+g('dinzo_owner'):'')+' 👋';
 }
 var DOC={
-'Terms & Conditions':['Using DINZO: DINZO is a study and daily life organiser. Use it lawfully and do not misuse its services.','Your account: Never share your sign-in code. You are responsible for activity on your account.','DINZO AI: Answers may be wrong. Check important information, times and alarms yourself.','Alarms: Phone settings or battery limits can delay or stop alarms. Do not rely on DINZO alone for critical matters.','Payments: DINZO does not take payments at present. Terms will be updated before any paid feature.','Age: If you are under 18, use DINZO with a parent or guardian’s permission.','Changes: DINZO and these terms may be updated.'],
-'Privacy Policy':['Sign-in: We email a one-time code to your address using a Google service. No password is needed.','On your phone: Notes, tasks, reminders, photos and alarm tones are stored on your device.','DINZO AI: The message you send is processed on Cloudflare to produce a reply.','Voice: Your phone’s speech service converts speech to text.','Permissions: Camera, microphone, location and notifications are used only for their features.','Backup: Backup text contains your personal data. Share it with nobody.','Deletion: Clearing or uninstalling the app removes data stored on the phone. It does not delete your sign-in account.']};
+'Terms & Conditions':['Using DINZO: DINZO is a study and daily life organiser. Use it lawfully and do not misuse its services.','Your account: Never share your sign-in code. You are responsible for activity on your account.','DINZO CORE: Answers may be wrong. Check important information, times and alarms yourself.','Alarms: Phone settings or battery limits can delay or stop alarms. Do not rely on DINZO alone for critical matters.','Payments: DINZO does not take payments at present. Terms will be updated before any paid feature.','Age: If you are under 18, use DINZO with a parent or guardian’s permission.','Changes: DINZO and these terms may be updated.'],
+'Privacy Policy':['Sign-in: We email a one-time code to your address using a Google service. No password is needed.','On your phone: Notes, tasks, reminders, photos and alarm tones are stored on your device.','DINZO CORE: The message you send is processed on Cloudflare to produce a reply.','Voice: Your phone’s speech service converts speech to text.','Permissions: Camera, microphone, location and notifications are used only for their features.','Backup: Backup text contains your personal data. Share it with nobody.','Deletion: Clearing or uninstalling the app removes data stored on the phone. It does not delete your sign-in account.']};
 function doc(name){
   close();var o=el('div','position:fixed;inset:0;background:radial-gradient(90% 35% at 100% 0,#3b0f7a,transparent),radial-gradient(70% 30% at 0 100%,#2a0a66,transparent),#07030f;color:#fff;z-index:650;overflow:auto;padding:24px','',document.body);
   el('button','border:0;background:none;color:#a855f7;font-size:16px;padding:8px 0','← Back',o).onclick=function(){o.remove();};
@@ -2654,7 +2655,7 @@ window.dzPlanShare=function(p){
   mk('button',BT+'background:#a855f7;color:#000','Share',r).onclick=function(){image(false);};
   mk('button',BT,'Save image',r).onclick=function(){image(true);};
   var r2=x.row();
-  mk('button',BT,'Tell DINZO AI',r2).onclick=function(){
+  mk('button',BT,'Tell DINZO CORE',r2).onclick=function(){
     var l;try{l=JSON.parse(localStorage.getItem('dinzo_ai_mem'))||[];}catch(e){l=[];}
     l=l.filter(function(v){return v.indexOf('My daily targets')!==0;});
     l.push('My daily targets: '+p.cal+' kcal, protein '+p.pro+' g, water '+p.water+' L, weight '+p.wt+' kg');
@@ -3113,9 +3114,10 @@ if(strip){
   var card=$('hsteps',''),mini=$('hmini','');strip.parentNode.insertBefore(card,strip);strip.parentNode.insertBefore(mini,strip);strip.style.setProperty('display','none','important');if(foot)foot.style.setProperty('display','none','important');
   card.onclick=function(){if(foot)foot.click();};
   mini.style.setProperty('display','none','important');
-  var ai=$('dzai','<svg viewBox="0 0 120 110" aria-hidden="true"><defs><radialGradient id="dzo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e9d5ff"/><stop offset=".35" stop-color="#8b3cff"/><stop offset="1" stop-color="#12043a"/></radialGradient><linearGradient id="dzr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#c04bff"/></linearGradient></defs><ellipse cx="60" cy="96" rx="44" ry="9" fill="#1b0754" stroke="url(#dzr)" stroke-width="2"/><circle cx="60" cy="50" r="32" fill="url(#dzo)" stroke="url(#dzr)" stroke-width="2"/><g fill="none" stroke="url(#dzr)" stroke-width="2"><ellipse cx="60" cy="52" rx="55" ry="17" transform="rotate(-18 60 52)"/><ellipse cx="60" cy="52" rx="50" ry="13" transform="rotate(22 60 52)" opacity=".5"/></g><text x="60" y="59" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="800" fill="#fff">AI</text></svg><div><span>● Active</span><b>DINZO AI</b><p>Your Personal Smart Assistant</p><small>Ask • Plan • Organize • Get Help</small></div><button type="button" aria-label="Open DINZO AI"><svg viewBox="0 0 24 24" width="22" height="22" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M9 6v12M14 3v18M19 9v6"/></svg></button>');
+  var ai=$('dzai','<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="dzr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67d5ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d16bff"/></linearGradient><linearGradient id="dzo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b148f"/><stop offset="1" stop-color="#0d0330"/></linearGradient></defs><circle cx="60" cy="60" r="55" fill="none" stroke="url(#dzr)" stroke-width="2" stroke-linecap="round" stroke-dasharray="70 16" opacity=".8"/><path d="M60 14L100 37V83L60 106L20 83V37Z" fill="url(#dzo)" stroke="url(#dzr)" stroke-width="3" stroke-linejoin="round"/><path d="M60 24L91 42V78L60 96L29 78V42Z" fill="none" stroke="#a78bfa" stroke-width="1" opacity=".45"/><path d="M60 30L71 43L60 50L49 43Z" fill="url(#dzr)"/><text x="61" y="70" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="800" letter-spacing="2" fill="#fff">CORE</text><path d="M46 80H74" stroke="url(#dzr)" stroke-width="3" stroke-linecap="round"/></svg><div><span>● Active</span><b>DINZO CORE</b><p>Your Personal Smart Assistant</p><small>Ask • Plan • Organize • Get Help</small></div><button type="button" aria-label="Open DINZO CORE"><svg viewBox="0 0 24 24" width="22" height="22" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M9 6v12M14 3v18M19 9v6"/></svg></button>');
   strip.parentNode.insertBefore(ai,strip);
-  ai.onclick=function(){var c=[].filter.call(document.querySelectorAll('.grid .card'),function(e){return /DINZO AI|AI Assistant/.test(e.textContent);})[0];if(c)c.click();};
+  [].forEach.call(document.querySelectorAll('.grid .card'),function(e){if(/DINZO CORE|AI Assistant/.test(e.textContent))e.style.setProperty('display','none','important');});
+  ai.onclick=function(){var c=[].filter.call(document.querySelectorAll('.grid .card'),function(e){return /DINZO CORE|AI Assistant/.test(e.textContent);})[0];if(c)c.click();};
   var last='';
   function home(){
     snap();var x=data(ago(0)),live=x.steps;try{if(window.Native&&Native.stepsState){var s=JSON.parse(Native.stepsState());if(s.left>0)live=s.steps;}}catch(e){}
