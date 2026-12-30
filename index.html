@@ -345,7 +345,7 @@ function sel(p,list){var s=E(p,'select',F);list.forEach(function(x){var a=Array.
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function add(s,n){var a=s.split('-'),d=new Date(+a[0],a[1]-1,+a[2]+n);return iso(d);}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-window.myArcUI=function(box,oldGoals){
+window.myArcUI=function(box,oldGoals,isReport){
   var data;try{data=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){E(box,'p','','Saved My Arc data could not be read.');return;}
   data.schemaVersion=data.schemaVersion||1;data.challenges=data.challenges||[];data.roadmaps=data.roadmaps||[];
   var ST={U:'Upcoming',A:'Active',C:'Completed',S:'Skipped'},CT={S:'Study',F:'Fitness',P:'Personal Growth',R:'Reading',C:'Custom'};
@@ -367,11 +367,10 @@ window.myArcUI=function(box,oldGoals){
     root.innerHTML='';
     E(root,'p','color:#A9A4B8;margin:0 0 10px','Your Journey. Your Pace. Your Story.');
     var t=E(root,'div','display:flex;gap:6px;margin-bottom:10px');
-    [['c','Challenge'],['r','Roadmap'],['p','Progress']].concat(oldGoals&&localStorage.getItem('mylife_goals')&&localStorage.getItem('mylife_goals')!=='[]'?[['g','Old Goals']]:[]).forEach(function(x){
+    [['c','Challenge'],['r','Roadmap']].concat(oldGoals&&localStorage.getItem('mylife_goals')&&localStorage.getItem('mylife_goals')!=='[]'?[['g','Old Goals']]:[]).forEach(function(x){
       B(t,x[1],function(){tab=x[0];open=day=node=null;form=false;draw();},(tab===x[0]?PRI:BTN)+';flex:1;margin:0');});
     if(tab==='g'){oldGoals(E(root,'div'));return;}
     if(form){tab==='c'?newChallenge():newRoadmap();return;}
-    if(tab==='p'){progress();return;}
     if(tab==='r'){node?nodeView():roadmaps();return;}
     var c=data.challenges.filter(function(x){return x.id===open;})[0];
     if(c){detail(c);return;}
@@ -379,7 +378,10 @@ window.myArcUI=function(box,oldGoals){
     if(!data.challenges.length)E(root,'p','color:#A9A4B8;text-align:center','Your Arc Starts Here. Create your first challenge.');
     E(root,'div','color:#A9A4B8;margin:8px 0 4px','Templates');
     [['7-Day Focus',7,'Focus session'],['21-Day Consistency',21,'Do your habit'],['30-Day Study',30,'Study session'],['30-Day Reading',30,'Read 10 pages'],['30-Day Skill Practice',30,'Practice the skill'],['90-Day Growth',90,'One step of growth']].forEach(function(t){
-      B(root,t[0],function(){form=true;draw();var i=root.querySelectorAll('input,textarea');i[0].value=t[0];i[3].value=t[1];i[4].value=t[2];});});
+      B(root,t[0],function(){
+        var c=data.challenges.filter(function(c){return c.name===t[0]&&c.start===iso(new Date());})[0];
+        if(!c){c={id:uid(),name:t[0],desc:'',cat:/Study|Reading/.test(t[0])?'Study':/Skill/.test(t[0])?'Skill Development':/Growth/.test(t[0])?'Personal Growth':'Productivity',start:iso(new Date()),len:t[1],tasks:[t[2]],days:{}};data.challenges.push(c);save();}
+        open=c.id;draw();});});
     data.challenges.forEach(function(c){var s=stats(c),k=E(root,'div',CARD);
       E(k,'b','',c.name);E(k,'div','color:#A9A4B8;font-size:13px',c.cat+', '+s.done+' of '+c.len+' days, streak '+s.streak);bar(k,s.pct);
       k.onclick=function(){open=c.id;draw();};});
@@ -398,8 +400,7 @@ window.myArcUI=function(box,oldGoals){
     B(f,'Cancel',function(){form=false;draw();});
   }
   function detail(c){
-    var s=stats(c);B(root,'← All challenges',function(){open=day=null;draw();});
-    var h=E(root,'div',CARD);E(h,'b','font-size:19px',c.name);if(c.desc)E(h,'div','color:#A9A4B8',c.desc);
+    var s=stats(c);var h=E(root,'div',CARD);E(h,'b','font-size:19px',c.name);if(c.desc)E(h,'div','color:#A9A4B8',c.desc);
     E(h,'div','color:#A9A4B8;font-size:13px',c.start+' to '+add(c.start,c.len-1));
     var g=E(h,'div','display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px');
     [['Total',c.len],['Completed',s.done],['Remaining',s.left],['Missed',s.missed],['Streak',s.streak],['Best',s.best]].forEach(function(x){var q=E(g,'div');E(q,'b','display:block;font-size:20px;color:#C6A5FF',x[1]);E(q,'small','color:#A9A4B8',x[0]);});
@@ -408,10 +409,6 @@ window.myArcUI=function(box,oldGoals){
     var look={done:'background:#65D6A5;color:#000',today:'background:#171426;box-shadow:0 0 10px #8955FF;border-color:#B18CFF',missed:'background:#4a2430',rest:'background:#3a3650',next:'background:transparent'};
     for(var i=0;i<c.len;i++)(function(i){var x=status(c,i);B(gr,x==='rest'?'☾':i+1,function(){day=i;draw();},'aspect-ratio:1;border-radius:50%;border:2px solid #2e2650;color:#fff;padding:0;'+look[x]+(day===i?';border-color:#fff':''));})(i);
     if(day!=null)checkin(c,day);
-    var last=[];for(var j=0;j<c.len&&add(c.start,j)<=iso(new Date());j++)last.push(j);last=last.slice(-14);
-    if(last.length){var gb=E(root,'div',CARD);E(gb,'b','','Daily progress (last 14 days)');
-      var row=E(gb,'div','display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px');
-      last.forEach(function(k){var p=rec(c,k).done.filter(Boolean).length*100/c.tasks.length;E(row,'div','flex:1;border-radius:4px 4px 0 0;background:#8955FF;height:'+Math.max(p,3)+'%').onclick=function(){alert('Day '+(k+1)+': '+Math.round(p)+'%');};});}
     var x=E(root,'div',CARD);E(x,'b','display:block','Discussion and reflections');
     (c.log||[]).forEach(function(m){E(x,'p','margin:8px 0;font-size:14px',m.d+': '+m.t);});
     var m=inp(x,'Write an update','area');B(x,'Save note',function(){if(!m.value.trim())return;(c.log=c.log||[]).push({d:iso(new Date()),t:m.value.trim()});save();draw();},PRI);
@@ -495,10 +492,51 @@ window.myArcUI=function(box,oldGoals){
     var o=E(document.body,'div','position:fixed;inset:0;z-index:99999;background:#090812;padding:24px;overflow:auto;color:#fff');
     E(o,'img','width:100%;border-radius:16px').src=v.toDataURL();
     E(o,'p','color:#A9A4B8','Take a screenshot if Share does not open.');
-    B(o,'Share',function(){v.toBlob(function(b){try{var f=new File([b],'dinzo-arc.png',{type:'image/png'});navigator.share({files:[f]}).catch(function(){});}catch(e){alert('Sharing is not supported here. Take a screenshot.');}});},PRI);
+    B(o,'Share',function(){
+      if(window.Native&&Native.shareImage){Native.shareImage(v.toDataURL('image/png').split(',')[1],true);return;}
+      v.toBlob(function(b){var f=window.File&&new File([b],'dinzo-arc.png',{type:'image/png'});
+        if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
+        else alert(window.Native?'Please update the DINZO app to share images.':'Sharing is not supported here. Take a screenshot.');});},PRI);
     B(o,'Close',function(){o.remove();});
   }
+  if(isReport){report();return;}
+  var old=box.firstChild;
+  if(old&&old.textContent==='← Back'){var nb=old.cloneNode(true);box.replaceChild(nb,old);
+    nb.onclick=function(){if(node)node=null;else if(form)form=false;else if(open)open=day=null;else if(tab!=='c')tab='c';else{box.remove();return;}draw();box.scrollTop=0;};}
   draw();
+  function tiles(list){var g=E(root,'div','display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;text-align:center');
+    list.forEach(function(x){var q=E(g,'div',CARD+';margin:0;padding:12px 4px');E(q,'b','display:block;font-size:22px;color:'+(x[2]||'#C6A5FF'),x[1]);E(q,'small','color:#A9A4B8',x[0]);});}
+  function chart(title,rows){var k=E(root,'div',CARD);E(k,'b','display:block',title);
+    E(k,'small','color:#A9A4B8','Green done, red missed, grey rest, purple pending');
+    var max=Math.max.apply(null,[1].concat(rows.map(function(r){return r[1]+r[2]+r[3]+r[4];})));
+    var g=E(k,'div','display:flex;align-items:flex-end;gap:4px;margin-top:10px');
+    rows.forEach(function(r){var col=E(g,'div','flex:1;text-align:center;min-width:0'),h=E(col,'div','height:100px;display:flex;flex-direction:column-reverse;background:#090812;border-radius:4px;overflow:hidden');
+      ['#65D6A5','#d9606e','#6b6680','#8955FF'].forEach(function(clr,i){E(h,'div','background:'+clr+';height:'+r[i+1]*100/max+'%');});
+      E(col,'small','color:#A9A4B8;font-size:10px',r[0]);});}
+  function report(){
+    var today=iso(new Date()),all={done:0,missed:0,rest:0,best:0},days=[],nodes=[];
+    data.challenges.forEach(function(c){var s=stats(c);all.done+=s.done;all.missed+=s.missed;all.rest+=s.rest;all.best=Math.max(all.best,s.best);});
+    data.roadmaps.forEach(function(r){nodes=nodes.concat(r.nodes);});
+    function count(st){return nodes.filter(function(n){return n.st===st;}).length;}
+    for(var k=13;k>=0;k--){var d=add(today,-k),row=[d.slice(8),0,0,0,0];
+      data.challenges.forEach(function(c){for(var i=0;i<c.len;i++)if(add(c.start,i)===d)row[{done:1,missed:2,rest:3,today:4,next:4}[status(c,i)]]++;});days.push(row);}
+    E(root,'h3','','Challenges');
+    tiles([['Challenges',data.challenges.length],['Days done',all.done,'#65D6A5'],['Missed',all.missed,'#ff8a8a'],['Rest days',all.rest],['Best streak',all.best],['Success',(all.done+all.missed?Math.round(all.done*100/(all.done+all.missed)):0)+'%']]);
+    chart('Last 14 days',days);
+    data.challenges.forEach(function(c){var s=stats(c),q=E(root,'div',CARD);E(q,'b','',c.name);E(q,'div','color:#A9A4B8;font-size:13px',s.done+' done, '+s.missed+' missed, '+s.left+' left, streak '+s.streak);bar(q,s.pct);E(q,'small','',s.pct+'%');});
+    progress();
+    E(root,'h3','','Roadmaps');
+    tiles([['Completed',count('Completed'),'#65D6A5'],['Active',count('Active')],['Upcoming',count('Upcoming')]]);
+    data.roadmaps.forEach(function(r){var live=r.nodes.filter(function(n){return n.st!=='Skipped';}),d=live.filter(function(n){return n.st==='Completed';}).length,pc=live.length?Math.round(d*100/live.length):0;
+      var q=E(root,'div',CARD);E(q,'b','',r.name);E(q,'div','color:#A9A4B8;font-size:13px',d+' of '+live.length+' milestones, '+pc+'%');bar(q,pc);});
+    if(!data.roadmaps.length)E(root,'p','color:#A9A4B8','No roadmap yet.');
+  }
+};
+window.dzArcReport=function(){
+  var o=document.createElement('div');o.className='daily';o.style.cssText='position:fixed;inset:0;background:#07030f;color:#fff;padding:24px 24px 110px;z-index:99;overflow:auto;font-family:sans-serif';
+  var b=document.createElement('button');b.textContent='← Back';b.style.cssText=BTN;b.onclick=function(){o.remove();};o.appendChild(b);
+  var h=document.createElement('h1');h.textContent='Goals Report';h.style.color='#a855f7';o.appendChild(h);
+  document.body.appendChild(o);window.myArcUI(o,null,true);
 };
 })();
 </script>
@@ -2944,7 +2982,7 @@ var title=el('div','display:flex;justify-content:space-between;align-items:cente
 var all=el('button','','View All →','vbtn');title.appendChild(all);all.onclick=ex.onclick;
 [hero,stats,title].forEach(function(e){grid.parentNode.insertBefore(e,grid);});
 var nav=el('div','','','vbox');nav.id='vnav';nav.style.background='#1a0840';
-[['🏠','Home',function(){[].forEach.call(document.querySelectorAll('.daily'),function(d){d.remove();});window.scrollTo({top:0,behavior:'smooth'});}],['📊','Stats',function(){window.dzStats();}],['🏆','Goals',function(){go(/My Arc/);}],['👤','Profile',function(){window.dzProfile();}]].forEach(function(n,i){var b=el('button','','<i>'+n[0]+'</i>'+n[1],i?'':'on');b.onclick=n[2];nav.appendChild(b);});
+[['🏠','Home',function(){[].forEach.call(document.querySelectorAll('.daily'),function(d){d.remove();});window.scrollTo({top:0,behavior:'smooth'});}],['📊','Stats',function(){window.dzStats();}],['🏆','Goals',function(){[].forEach.call(document.querySelectorAll('.daily'),function(d){d.remove();});window.dzArcReport();}],['👤','Profile',function(){window.dzProfile();}]].forEach(function(n,i){var b=el('button','','<i>'+n[0]+'</i>'+n[1],i?'':'on');b.onclick=n[2];nav.appendChild(b);});
 document.body.appendChild(nav);
 function draw(){
   var d=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString(),s=js('dinzo_streak',{d:'',n:0});
