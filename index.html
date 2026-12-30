@@ -2328,12 +2328,12 @@ function refresh(){
   document.getElementById('greet').textContent='Hello'+(g('dinzo_owner')?', '+g('dinzo_owner'):'')+' 👋';
 }
 var DOC={
-'Terms & Conditions':['Using DINZO: DINZO is a study and daily life organiser. Use it lawfully and do not misuse its services.','Your account: Never share your sign-in code. You are responsible for activity on your account.','DINZO CORE: Answers may be wrong. Check important information, times and alarms yourself.','Alarms: Phone settings or battery limits can delay or stop alarms. Do not rely on DINZO alone for critical matters.','Payments: DINZO does not take payments at present. Terms will be updated before any paid feature.','Age: If you are under 18, use DINZO with a parent or guardian’s permission.','Changes: DINZO and these terms may be updated.'],
-'Privacy Policy':['Sign-in: We email a one-time code to your address using a Google service. No password is needed.','On your phone: Notes, tasks, reminders, photos and alarm tones are stored on your device.','DINZO CORE: The message you send is processed on Cloudflare to produce a reply.','Voice: Your phone’s speech service converts speech to text.','Permissions: Camera, microphone, location and notifications are used only for their features.','Backup: Backup text contains your personal data. Share it with nobody.','Deletion: Clearing or uninstalling the app removes data stored on the phone. It does not delete your sign-in account.']};
+'Terms & Conditions':['Using DINZO: DINZO is a study and daily life organiser. Use it lawfully. Do not misuse its services, post harmful content or try to access other people’s data.','Your account: Keep your password and sign-in codes private. You are responsible for activity on your account.','DINZO CORE: AI answers can be wrong or incomplete. Check important information yourself and do not treat it as professional advice.','Reminders and alarms: Phone settings, battery limits or notification permissions can delay or stop them. Delivery is not guaranteed.','Data and privacy: The Privacy Policy explains how your data is handled.','Availability: Features may change, stop working for a time or need an app update.','Payments: DINZO does not take payments at present. Terms will be updated before any paid feature.','Age: If you are under 18, use DINZO with a parent or guardian’s permission.','Changes: These terms may be updated. The date above shows the latest version.'],
+'Privacy Policy':['Sign-in: Your email address is used for your account. Sign-in uses Google services for passwords and for sending one-time codes.','On your phone: Tasks, notes, reminders, timetable, attendance, health and fitness entries, chats, photos and profile details are stored in the app on your device.','DINZO CORE: Your message and the time are sent to the DINZO CORE server on Cloudflare. Recent chat and saved memory are also sent if those settings are on.','Community: If you post a run, your name, distance, pace, time and route shape are sent to the DINZO community server and can be seen by other users.','Location: When you use location features, coordinates may be sent to OpenStreetMap services to show maps or place names.','Voice: Your phone’s speech service converts speech to text.','Permissions: Camera, microphone, location and notifications are used for their features. You can change them in phone settings.','Backups: A backup holds your app data but not your photos. It is not encrypted, so keep it private.','Signing out and deleting: Signing out keeps data on your phone. Delete Account removes the sign-in account and that account’s app data on the phone, but not saved photos or community posts.','Changes: This policy may be updated. The date above shows the latest version.']};
 function doc(name){
   close();var o=el('div','position:fixed;inset:0;background:radial-gradient(90% 35% at 100% 0,#3b0f7a,transparent),radial-gradient(70% 30% at 0 100%,#2a0a66,transparent),#07030f;color:#fff;z-index:650;overflow:auto;padding:24px','',document.body);
   el('button','border:0;background:none;color:#a855f7;font-size:16px;padding:8px 0','← Back',o).onclick=function(){o.remove();};
-  el('h2','margin:12px 0',name,o);
+  el('h2','margin:12px 0',name,o);el('small','color:#b9a6e8','Effective and last updated: 31 December 2026',o);
   DOC[name].forEach(function(t){var i=t.indexOf(':');el('h4','margin:18px 0 4px',t.slice(0,i),o);el('p','color:#cbbcf0;line-height:1.6;font-size:15px;margin:0',t.slice(i+2),o);});
 }
 function open(){
@@ -2438,8 +2438,106 @@ function dzMenu(){
   var w=dzIn('dzdrop','',document.body),c=dzIn('pmenu','',w);w.onclick=function(e){if(e.target===w)w.remove();};
   [['View Profile',dzProf],['Personal Information',dzInfo],['Settings',dzSet],['Help & Support',dzHelp],['Log Out',dzOut]].forEach(function(a){var b=el('button','',a[0],c);b.onclick=function(){w.remove();a[1]();};});
 }
-function dzHelp(){var m=dzSheet('Help & Support');el('p','','Close and reopen the app if a page looks wrong. Allow location, camera and notification permissions for those features.',m.c);}
-async function dzOut(){if(await window.dzConfirm('Sign out of DINZO?')){localStorage.removeItem('dinzo_user');location.reload();}}
+function dzPage(title){
+  var o=el('div','position:fixed;inset:0;background:radial-gradient(90% 35% at 100% 0,#3b0f7a,transparent),#07030f;color:#fff;z-index:640;overflow:auto;padding:24px 20px 48px;box-sizing:border-box','',document.body);
+  el('button','border:0;background:none;color:#a855f7;font-size:16px;padding:8px 0','← Back',o).onclick=function(){o.remove();};
+  el('h2','margin:12px 0 6px',title,o);return o;
+}
+function dzText(p,s){return el('p','color:#cbbcf0;line-height:1.6;font-size:15px;margin:6px 0 10px;white-space:pre-line',s,p);}
+function dzBtn(p,label,fn,bg){var b=el('button','display:block;width:100%;margin-top:10px;padding:14px;border:1px solid #4c2a8a;border-radius:14px;font-size:15px;font-weight:600;color:#fff;background:'+(bg||'#1d0c42'),label,p);b.onclick=fn;return b;}
+function dzArea(p,ph){var a=el('textarea','display:block;width:100%;box-sizing:border-box;height:110px;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #4c2a8a;background:#0b0618;color:#fff;font-size:14px','',p);a.placeholder=ph;return a;}
+var DZCAT=[['Tasks',/mylife_tasks/],['Notes',/mylife_notes/],['Reminders',/mylife_rem$/],['Timetable & attendance',/dz_tt2|mylife_(tt|att)$/],['Study, goals, habits & routine',/mylife_(study|goals|habits|routine|career)|dinzo_myarc/],['Health & fitness',/water|weight|gym|health|run|step|mylife_rec|daylog/],['DINZO CORE chat & memory',/dinzo_ai_(chat|mem)/],['Profile',/dinzo_(owner|photo|profile)$/],['Settings & other app data',/./]];
+function dzCats(keys){var n={};keys.forEach(function(k){for(var i=0;i<DZCAT.length;i++)if(DZCAT[i][1].test(k)){n[DZCAT[i][0]]=1;break;}});return DZCAT.filter(function(c){return n[c[0]];}).map(function(c){return '• '+c[0];}).join('\n');}
+function dzKey(k){return /^(dinzo|mylife|dz)_/.test(k)&&k!=='dinzo_user'&&k!=='dinzo_profile_of'&&k.indexOf('|')<0&&!/key|gemini/i.test(k);}
+function dzData(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(dzKey(k))o[k]=localStorage.getItem(k);}return o;}
+function dzExport(){
+  var o=dzPage('Export your DINZO data'),data=dzData(),keys=Object.keys(data);
+  dzText(o,'Create a backup of the supported data stored by DINZO. Keep the backup private, because it may contain personal information.');
+  if(!keys.length){dzText(o,'There is no data to back up yet.');return;}
+  dzText(o,'Included:\n'+dzCats(keys)+'\n\nNot included: photos saved in the app and your sign-in account.');
+  var txt=JSON.stringify({app:'DINZO',version:1,date:new Date().toISOString(),data:data}),msg,area;
+  function ok(){msg.textContent='Backup copied. Keep it private and store it somewhere safe.';}
+  function fail(){msg.textContent='Could not copy. Long-press the text below, select all and copy it, or tap Copy again.';if(!area){area=dzArea(o,'');area.value=txt;area.readOnly=true;}}
+  function old(){var a=el('textarea','position:fixed;opacity:0','',document.body),r=false;a.value=txt;a.select();try{r=document.execCommand('copy');}catch(e){}a.remove();r?ok():fail();}
+  dzBtn(o,'Copy backup text',function(){msg.textContent='';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,old);else old();},'#6d28d9');
+  if(!window.Native)dzBtn(o,'Save as file',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='dinzo-backup.json';document.body.appendChild(a);a.click();a.remove();msg.textContent='Download started. Check your Downloads folder.';});
+  msg=dzText(o,'');
+}
+function dzParse(text){
+  var j;try{j=JSON.parse(text);}catch(e){throw 'This is not complete backup text. Copy the whole backup and try again.';}
+  if(!j||typeof j!=='object'||Array.isArray(j))throw 'This is not a DINZO backup.';
+  var data=j,photos=[];
+  if(j.app==='DINZO'){if(j.version!==1)throw 'This backup version is not supported by this app.';data=j.data;}
+  else if(j.l&&Array.isArray(j.p)){data=j.l;photos=j.p;}
+  if(!data||typeof data!=='object')throw 'The backup has no data in it.';
+  var out={};
+  Object.keys(data).forEach(function(k){if(!dzKey(k))return;var v=data[k];if(typeof v!=='string')throw 'The backup is damaged ('+k+').';if(/^\s*[\[{]/.test(v)){try{JSON.parse(v);}catch(e){throw 'The backup is damaged ('+k+').';}}out[k]=v;});
+  if(!Object.keys(out).length&&!photos.length)throw 'No DINZO data was found in this backup.';
+  if(photos.some(function(x){return !x||x.id===undefined;}))throw 'The photos in this backup are damaged.';
+  return {data:out,photos:photos};
+}
+function dzPhotos(list){
+  if(!list.length)return Promise.resolve();
+  return Promise.all(list.map(function(x){return Promise.all(Object.keys(x).map(function(n){if(x[n]&&x[n]._blob)return fetch(x[n]._blob).then(function(r){return r.blob();}).then(function(b){x[n]=b;});})).then(function(){return x;});})).then(function(rows){
+    return new Promise(function(ok,no){var q=indexedDB.open('mylife_photos',1);q.onupgradeneeded=function(){q.result.createObjectStore('p',{keyPath:'id'});};q.onerror=no;q.onsuccess=function(){var tx=q.result.transaction('p','readwrite');rows.forEach(function(r){tx.objectStore('p').put(r);});tx.oncomplete=ok;tx.onerror=no;tx.onabort=no;};});
+  });
+}
+function dzApply(b){
+  var before={};Object.keys(b.data).forEach(function(k){before[k]=localStorage.getItem(k);});
+  function undo(){Object.keys(before).forEach(function(k){if(before[k]===null)localStorage.removeItem(k);});Object.keys(before).forEach(function(k){if(before[k]!==null)localStorage.setItem(k,before[k]);});}
+  try{Object.keys(b.data).forEach(function(k){localStorage.setItem(k,b.data[k]);});}catch(e){undo();return Promise.reject(e);}
+  return dzPhotos(b.photos).catch(function(e){undo();throw e;});
+}
+function dzImport(){
+  var o=dzPage('Import a DINZO backup');
+  dzText(o,'Paste your backup text below or choose a backup file. DINZO will check it before restoring.');
+  el('label','display:block;font-size:13px;color:#b9a6e8;margin-top:8px','Paste backup text',o);
+  var a=dzArea(o,'Paste backup text'),f=el('input','display:block;width:100%;margin-top:10px;color:#cbbcf0','',o),msg,prev;
+  f.type='file';f.accept='.json,.txt,application/json,text/plain';
+  a.oninput=function(){msg.textContent='';prev.textContent='';};
+  f.onchange=function(){var x=f.files[0];if(!x)return;a.oninput();var r=new FileReader();r.onload=function(){a.value=r.result;};r.onerror=function(){msg.textContent='Could not read that file. Paste the backup text instead.';};r.readAsText(x);};
+  dzBtn(o,'Check Backup',function(){
+    msg.textContent='';prev.textContent='';var b;
+    try{b=dzParse(a.value.trim());}catch(e){msg.textContent=typeof e==='string'?e:'This backup could not be checked.';return;}
+    var keys=Object.keys(b.data),n=keys.filter(function(k){return localStorage.getItem(k)!==null;}).length;
+    dzText(prev,'This backup contains:\n'+dzCats(keys)+(b.photos.length?'\n• Photos: '+b.photos.length:'')+'\n\n'+n+' saved item group(s) on this phone will be replaced. Data that is not in the backup stays as it is.');
+    var go=dzBtn(prev,'Restore this backup',async function(){
+      if(!(await window.dzConfirm('Replace the matching data on this phone with the backup? This cannot be undone.')))return;
+      go.disabled=true;go.textContent='Restoring…';
+      dzApply(b).then(function(){o.textContent='';el('h2','','Backup restored',o);dzText(o,'Your data is back. Tap below to refresh the app.');dzBtn(o,'Done',function(){location.reload();},'#6d28d9');},
+        function(){go.disabled=false;go.textContent='Retry';msg.textContent='Restore failed. Your phone storage may be full.';});
+    },'#6d28d9');
+  },'#6d28d9');
+  dzBtn(o,'Cancel',function(){o.remove();});
+  msg=dzText(o,'');msg.style.color='#ff8a8a';prev=el('div','','',o);
+}
+function dzDelete(){
+  var o=dzPage('Delete account');
+  dzText(o,'This cannot be undone.\n\n• Your DINZO sign-in account is deleted.\n• DINZO data for this account on this phone is removed.\n• Photos saved in the app are not removed by this step. Clear the app’s storage to remove them.\n• Anything you posted to the community is not removed by this step.\n\nExport a backup first if you want to keep your data.');
+  dzBtn(o,'Export Backup first',dzExport);
+  var l=el('label','display:flex;gap:10px;align-items:center;margin:18px 0 4px;font-size:14px','',o),c=el('input','width:20px;height:20px','',l);c.type='checkbox';el('span','','I understand and want to delete my account',l);
+  var b=dzBtn(o,'Delete Account',function(){o.remove();dzPass('Confirm account deletion',function(tok){dzFire('delete',{idToken:tok}).then(function(){var u=g('dinzo_user');Object.keys(localStorage).forEach(function(k){if(k.indexOf('|')<0)localStorage.removeItem(k);else if(k.split('|')[1]===u)localStorage.removeItem(k);});var m=dzSheet('Account deleted');m.w.onclick=null;m.c.firstChild.remove();m.add('OK',function(){location.reload();});}).catch(dzErr);});},'#8f1d2c');
+  b.disabled=true;b.style.opacity='.45';c.onchange=function(){b.disabled=!c.checked;b.style.opacity=c.checked?'1':'.45';};
+}
+function dzHelp(){
+  var o=dzPage('Help & Support');
+  dzText(o,'How can we help?\nFind answers and fix common problems.');
+  [['How to use DINZO','Open a card in My Workspace to add tasks, notes, reminders or classes. Your timetable is in Student Life, and today’s classes show on Home. Edit your details from the profile menu.'],
+  ['Sign-in & account','Enter the newest code sent to your email, and check the Spam folder. Sign out and Delete Account are in Settings, under Account Security.'],
+  ['Notifications & reminders','Allow notifications for DINZO in phone settings. Turn off battery restrictions for DINZO, and check that Reminder alerts is on.'],
+  ['Backup & restore','Use Export Backup to copy your data and keep it somewhere private. Use Import Backup, then Check Backup, to restore it. Photos are not included.'],
+  ['Troubleshooting','Close and reopen the app if a page looks wrong. Check your internet for sign-in, DINZO CORE and community. Allow location, camera or microphone for those features, and update the app.']].forEach(function(x){
+    var d=el('details','border:1px solid #4c2a8a;border-radius:14px;background:#160a30;padding:13px;margin-top:10px','',o);el('summary','font-weight:600',x[0],d);dzText(d,x[1]);});
+  dzBtn(o,'Privacy Policy',function(){o.remove();doc('Privacy Policy');});
+  dzBtn(o,'Terms & Conditions',function(){o.remove();doc('Terms & Conditions');});
+}
+function dzOut(){
+  if(document.querySelector('.dzout'))return;
+  var m=dzSheet('Sign out?');m.w.classList.add('dzout');
+  dzText(m.c,'Are you sure you want to sign out of your DINZO account?');
+  m.add('Cancel',function(){m.w.remove();});
+  var b=m.add('Sign Out',function(){b.disabled=true;b.textContent='Signing out…';try{localStorage.removeItem('dinzo_user');location.reload();}catch(e){b.disabled=false;b.textContent='Retry';alert('Could not sign out. Please try again.');}});
+}
 function dzTheme(t){t=t==='light'?'light':'dark';localStorage.setItem('dinzo_theme',t);document.documentElement.classList.toggle('light',t==='light');}
 (function(){var s=document.createElement('style');s.textContent='@keyframes dzup{from{transform:translateY(100%)}to{transform:none}}.dzinfo{animation:dzup .25s}'
 +'.dzset .sh{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;max-width:none!important;max-height:85vh!important;overflow:auto;border-radius:24px 24px 0 0!important;padding:18px 18px 36px!important;animation:dzup .25s}'
@@ -2523,12 +2621,11 @@ function dzPass(title,done){var m=dzSheet(title),i=el('input','display:block;wid
 function dzSecurity(){var m=dzSheet('Account Security');
   m.add('Change Password',function(){dzFire('sendOobCode',{requestType:'PASSWORD_RESET',email:g('dinzo_user')}).then(function(){alert('A password reset link has been sent to your email.');}).catch(dzErr);});
   m.add('Email Verification',function(){m.w.remove();dzPass('Email Verification',function(t){dzFire('lookup',{idToken:t}).then(function(j){if(j.users[0].emailVerified){alert('Your email is verified.');return;}return dzFire('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:t}).then(function(){alert('Verification email sent.');});}).catch(dzErr);});});
-  m.add('Login Security',function(){alert('Signed in as '+g('dinzo_user')+'. Use a strong password, and log out on shared phones.');});
-  m.add('Copy backup',function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&k.indexOf('|')<0&&!/key|gemini/i.test(k))o[k]=localStorage.getItem(k);}var t=el('textarea','position:fixed;opacity:0','',document.body);t.value=JSON.stringify(o);t.select();document.execCommand('copy');t.remove();alert('Backup copied. It contains your personal data, so keep it private.');});
-  m.add('Restore backup',async function(){var t=await window.dzPrompt('Paste your backup text');if(!t)return;try{var o=JSON.parse(t);Object.keys(o).forEach(function(k){if(k!=='dinzo_user')localStorage.setItem(k,o[k]);});location.reload();}catch(e){alert('This backup text is not valid.');}});
+  m.add('Export Backup',function(){m.w.remove();dzExport();});
+  m.add('Import Backup',function(){m.w.remove();dzImport();});
   m.add('Privacy Policy',function(){m.w.remove();doc('Privacy Policy');});m.add('Terms & Conditions',function(){m.w.remove();doc('Terms & Conditions');});
   m.add('Help & Support',function(){m.w.remove();dzHelp();});m.add('Log Out',function(){m.w.remove();dzOut();});
-  m.add('Delete Account',async function(){m.w.remove();if(!(await window.dzConfirm('Delete your account? This cannot be undone.')))return;dzPass('Confirm account deletion',function(t){dzFire('delete',{idToken:t}).then(function(){Object.keys(localStorage).forEach(function(k){if(k.indexOf('|')<0)localStorage.removeItem(k);else if(k.split('|')[1]===g('dinzo_user'))localStorage.removeItem(k);});alert('Your account has been deleted.');location.reload();}).catch(dzErr);});}).className='out';
+  m.add('Delete Account',function(){m.w.remove();dzDelete();}).className='out';
 }
 function dzSet(){
   [].forEach.call(document.querySelectorAll('.dzset,.dzdrop'),function(x){x.remove();});
@@ -3050,11 +3147,33 @@ if(st){head.insertBefore(st,bell);st.style.cssText='width:50px;height:50px;borde
 function card(re){return [].filter.call(grid.children,function(c){return re.test(c.textContent);})[0];}
 function go(re){var c=card(re);if(c)c.click();}
 bell.onclick=function(){go(/Daily Life/);};
-var hero=el('div','margin:14px 0 6px;padding:18px;text-align:left;position:relative;overflow:hidden;background:linear-gradient(120deg,#2a0a63,#3c1189)','<svg viewBox="0 0 160 140" style="position:absolute;right:0;bottom:0;width:44%"><circle cx="95" cy="55" r="42" fill="#e9c8ff" opacity=".85"/><path d="M0 140L55 100L80 112L112 92L160 120V140Z" fill="#14063a"/><path d="M100 62a8 8 0 1 1-1 0M93 73q10-4 14 6l4 14l14 6l-3 6l-24-4l-10-2q-3-18 5-26z" fill="#12052e"/></svg><span style="font-size:11px;background:#4c1d95;border-radius:20px;padding:5px 12px;color:#fff">🌟 Keep Going!</span><div style="font-size:23px;font-weight:800;color:#fff;margin:12px 0 4px">Welcome Back 👋</div><div style="font-size:12px;color:#cbb8f5;margin-bottom:12px;position:relative">Your life. Your space. Your control.</div>','vbox');
-hero.className='dzhero';head.classList.add('dzhead');var ex=el('button','','›','dzgo');ex.setAttribute('aria-label','Explore Now');hero.appendChild(ex);ex.onclick=function(){grid.scrollIntoView({behavior:'smooth'});};
+var hero=el('div','margin:14px 0 6px;text-align:left;position:relative;overflow:hidden;background:linear-gradient(120deg,#2a0a63,#3c1189)','<div class="tch"><span>Today\'s Classes</span><small></small></div><div class="tcl"></div>','vbox');
+hero.className='dzhero';head.classList.add('dzhead');
+var hcss=document.createElement('style');hcss.textContent='html body .dzhero.dzhero{padding:10px 14px!important}.dzhero>.tch{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px!important;font-weight:800;color:#fff}.dzhero>.tch span{display:inline}.tch small{font-size:11px;font-weight:500;color:#d6c6ff}.dzhero>.tcl{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;width:100%;min-width:0;min-height:26px;align-items:center;margin-top:6px!important;font-size:12px!important;color:#d6c6ff;scrollbar-width:none}.tcl i{flex:none;font-style:normal;border:1px solid #7c3aed;border-radius:20px;background:#2a0b6b;color:#fff;padding:3px 10px}.tcl i.off{text-decoration:line-through;opacity:.55}';document.head.appendChild(hcss);
+function classes(){
+  var n=new Date(),p=function(x){return ('0'+x).slice(-2);},d=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate()),w=n.getDay(),db=js('dz_tt2',null),out=[],seen={};
+  function sub(id){var f=(db.subs||[]).filter(function(x){return x.id===id;})[0];return f?f.name:'';}
+  if(db&&db.sch){
+    var rec=db.rec||{};
+    db.sch.forEach(function(c){
+      if(!(c.date?(c.date===d&&(!c.to||c.to>=d)):(c.days.indexOf(w)>=0&&c.from<=d&&(!c.to||c.to>=d))))return;
+      var k=c.base+'|'+d,r=rec[k];seen[k]=1;if((db.skip||{})[k])return;
+      out.push({n:r?r.name:sub(c.sub),t:r?r.start:c.start,off:!!r&&r.status==='C'});
+    });
+    for(var k in rec)if(rec[k].date===d&&!seen[k])out.push({n:rec[k].name,t:rec[k].start,off:rec[k].status==='C'});
+  }else js('mylife_tt',[]).forEach(function(c){if(c.day===w)out.push({n:c.sub,t:c.time||'09:00'});});
+  return out.sort(function(a,b){return a.t<b.t?-1:1;});
+}
+var last='';
+function today(){
+  hero.querySelector('small').textContent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+  var html=classes().map(function(c){var h=+c.t.slice(0,2);return '<i'+(c.off?' class="off"':'')+'>'+String(c.n).replace(/[&<>"]/g,function(x){return '&#'+x.charCodeAt(0)+';';})+' · '+(h%12||12)+':'+c.t.slice(3)+(h<12?' AM':' PM')+'</i>';}).join('')||'<span>No classes today</span>';
+  if(html!==last){last=html;hero.querySelector('.tcl').innerHTML=html;}
+}
+function toGrid(){grid.scrollIntoView({behavior:'smooth'});}
 var stats=el('div','display:flex;padding:12px 4px;margin:12px 0','','vbox');
 var title=el('div','display:flex;justify-content:space-between;align-items:center;margin:16px 0 12px;text-align:left','<div><b style="font-size:19px;color:#fff">My Workspace</b><div style="font-size:11px;color:#b9a6e8">Choose what you want to explore</div></div>');
-var all=el('button','','View All →','vbtn');title.appendChild(all);all.onclick=ex.onclick;
+var all=el('button','','View All →','vbtn');title.appendChild(all);all.onclick=toGrid;
 [hero,stats,title].forEach(function(e){grid.parentNode.insertBefore(e,grid);});
 var nav=el('div','','','vbox');nav.id='vnav';nav.style.background='#1a0840';
 [['🏠','Home',function(){[].forEach.call(document.querySelectorAll('.daily'),function(d){d.remove();});window.scrollTo({top:0,behavior:'smooth'});}],['📊','Stats',function(){window.dzStats();}],['🏆','Goals',function(){[].forEach.call(document.querySelectorAll('.daily'),function(d){d.remove();});window.dzArcReport();}],['👤','Profile',function(){window.dzProfile();}]].forEach(function(n,i){var b=el('button','','<i>'+n[0]+'</i>'+n[1],i?'':'on');b.onclick=n[2];nav.appendChild(b);});
@@ -3066,7 +3185,7 @@ function draw(){
   var badge=bell.querySelector('span');badge.textContent=r;badge.style.display=r?'':'none';
   stats.innerHTML=[['✅',done+' / '+t.length,'Tasks done'],['🔥',s.n+' Day','Streak'],['🏆',(t.length?Math.round(done*100/t.length):0)+'%','Progress']].map(function(a,i){return '<div style="flex:1;display:flex;gap:6px;justify-content:center;align-items:center;'+(i?'border-left:1px solid #4c2a8a':'')+'"><span style="font-size:22px">'+a[0]+'</span><div style="text-align:left"><b style="font-size:15px;color:#fff">'+a[1]+'</b><div style="font-size:10px;color:#b9a6e8">'+a[2]+'</div></div></div>';}).join('');
 }
-draw();document.addEventListener('click',function(){setTimeout(draw,400);});
+draw();today();document.addEventListener('click',function(){setTimeout(draw,400);setTimeout(today,400);});setInterval(today,30000);document.addEventListener('visibilitychange',today);
 })();
 </script>
 <script>(function(){
