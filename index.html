@@ -3170,6 +3170,8 @@ function today(){
   var html=classes().map(function(c){var h=+c.t.slice(0,2);return '<i'+(c.off?' class="off"':'')+'>'+String(c.n).replace(/[&<>"]/g,function(x){return '&#'+x.charCodeAt(0)+';';})+' · '+(h%12||12)+':'+c.t.slice(3)+(h<12?' AM':' PM')+'</i>';}).join('')||'<span>No classes today</span>';
   if(html!==last){last=html;hero.querySelector('.tcl').innerHTML=html;}
 }
+hero.style.cursor='pointer';
+hero.onclick=function(){go(/Student Life|स्टूडेंट लाइफ/);var b=document.querySelector('.daily [data-a="open"][data-v="day"],[data-a="open"][data-v="day"]');if(b)b.click();};
 function toGrid(){grid.scrollIntoView({behavior:'smooth'});}
 var stats=el('div','display:flex;padding:12px 4px;margin:12px 0','','vbox');
 var title=el('div','display:flex;justify-content:space-between;align-items:center;margin:16px 0 12px;text-align:left','<div><b style="font-size:19px;color:#fff">My Workspace</b><div style="font-size:11px;color:#b9a6e8">Choose what you want to explore</div></div>');
