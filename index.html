@@ -2440,12 +2440,16 @@ function dzMenu(){
 }
 function dzHelp(){var m=dzSheet('Help & Support');el('p','','Close and reopen the app if a page looks wrong. Allow location, camera and notification permissions for those features.',m.c);}
 async function dzOut(){if(await window.dzConfirm('Sign out of DINZO?')){localStorage.removeItem('dinzo_user');location.reload();}}
-function dzTheme(t){var c=document.documentElement.classList;localStorage.setItem('dinzo_theme',t);['light','ocean','rose'].forEach(function(x){c.toggle(x,x===t);});}
-(function(){var s=document.createElement('style');s.textContent='html.ocean{filter:hue-rotate(-60deg)}html.rose{filter:hue-rotate(60deg)}html.ocean img,html.ocean video{filter:hue-rotate(60deg)}html.rose img,html.rose video{filter:hue-rotate(-60deg)}'
-+'.np{padding:18px 16px 120px;max-width:520px;margin:auto;text-align:center}.np .top{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:800}.np button,.np select{font-family:inherit;color:#fff;background:#190c38;border:1px solid #3d2370;border-radius:22px;padding:9px 14px}'
-+'.np .av{position:relative;width:128px;height:128px;margin:14px auto 10px}.np .av span{display:flex;width:128px;height:128px;border-radius:50%;border:4px solid #8b3dff;overflow:hidden;align-items:center;justify-content:center;font-size:44px;box-sizing:border-box}.np .av img{width:100%;height:100%;object-fit:cover}.np .av i{position:absolute;right:-4px;bottom:0;background:#190c38;border-radius:50%;padding:9px;font-style:normal}'
-+'.np h2{margin:6px 0}.np .chip{display:inline-block;border:1px solid #3d2370;border-radius:20px;padding:6px 12px;margin:3px;font-size:13px}.np .card{display:flex;align-items:center;gap:14px;background:#160a30;border:1px solid #3d2370;border-radius:18px;padding:14px;margin-top:10px;text-align:left}.np .card u{text-decoration:none;font-size:24px}.np .card div{flex:1;min-width:0}.np .card small{display:block;color:#b9a6e8;margin-top:3px}.np .foot{letter-spacing:5px;font-size:11px;color:#b9a6e8;margin-top:24px}';document.head.appendChild(s);
-var t=localStorage.getItem('dinzo_theme');if(t==='ocean'||t==='rose')document.documentElement.classList.add(t);})();
+function dzTheme(t){t=t==='light'?'light':'dark';localStorage.setItem('dinzo_theme',t);document.documentElement.classList.toggle('light',t==='light');}
+(function(){var s=document.createElement('style');s.textContent='@keyframes dzup{from{transform:translateY(100%)}to{transform:none}}.dzinfo{animation:dzup .25s}'
++'.dzset .sh{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;max-width:none!important;max-height:85vh!important;overflow:auto;border-radius:24px 24px 0 0!important;padding:18px 18px 36px!important;animation:dzup .25s}'
++'.np{padding:16px 14px 120px;max-width:520px;margin:auto;text-align:center}.np button,.np select{font-family:inherit;color:#fff;background:#190c38;border:1px solid #3d2370;border-radius:20px;padding:8px 12px;font-size:13px}'
++'.np .ntop{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800}.np .nhero{position:relative}.np .ned{position:absolute;right:0;top:8px;z-index:2}.np .pa{display:block;position:relative;width:118px;height:118px;margin:44px auto 8px}.np .pa span{display:flex;width:118px;height:118px;border-radius:50%;border:4px solid #8b3dff;box-sizing:border-box;overflow:hidden;align-items:center;justify-content:center;font-size:42px}.np .pa img{width:100%;height:100%;object-fit:cover}.np .pa i{position:absolute;right:-4px;bottom:0;width:36px;height:36px;border-radius:50%;background:#190c38;display:flex;align-items:center;justify-content:center}'
++'.np h2{margin:4px 0;font-size:23px}.np .chip{display:inline-block;border:1px solid #3d2370;border-radius:20px;padding:5px 11px;margin:2px;font-size:12px}'
++'.np .row{display:flex;align-items:center;gap:12px;background:#160a30;border:1px solid #3d2370;border-radius:16px;padding:11px 12px;margin-top:9px;text-align:left}.np .ico{width:40px;height:40px;flex:none;border-radius:12px;background:#22104a;display:flex;align-items:center;justify-content:center}.np .txt{flex:1;min-width:0}.np .txt b{display:block;font-size:14px}.np .txt small{display:block;color:#b9a6e8;font-size:11px;margin-top:2px}.np .arr{font-size:26px;line-height:1;color:#d8ccf5}'
++'.sw{appearance:none;-webkit-appearance:none;width:48px;height:27px;flex:none;border-radius:20px;background:#3b3354;position:relative;margin:0}.sw:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}.sw:checked{background:#8b3dff}.sw:checked:after{left:24px}'
++'.nr{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #3d2370}.nr span{flex:1}.nr input[type=time]{background:#1d0c42;color:#fff;border:0;border-radius:8px;padding:6px}.foot{letter-spacing:5px;font-size:11px;color:#b9a6e8;margin-top:22px}';document.head.appendChild(s);
+var t=localStorage.getItem('dinzo_theme');if(t==='ocean'||t==='rose')localStorage.setItem('dinzo_theme','dark');})();
 function dzCrop(file){
   var img=new Image(),u=URL.createObjectURL(file);
   img.onerror=function(){alert('This photo could not be opened.');};
@@ -2470,30 +2474,44 @@ function dzCrop(file){
   };
   img.src=u;
 }
+function dzNotify(){
+  var m=dzSheet('Notification Settings');
+  function row(label){var r=el('div','','',m.c);r.className='nr';el('span','',label,r);return r;}
+  function sw(r,on,fn){var c=el('input','','',r);c.type='checkbox';c.className='sw';c.checked=on;c.onchange=function(){fn(c.checked);};return c;}
+  sw(row('All reminder alerts'),g('dinzo_remoff')!=='1',function(on){localStorage.setItem('dinzo_remoff',on?'0':'1');dzProf();dzNotify();});
+  function list(){try{return JSON.parse(localStorage.getItem('mylife_rem'))||[];}catch(e){return [];}}
+  [['challenge','My Arc challenge','Complete today’s challenge tasks','07:00'],['progress','Daily progress check','Check your progress today','21:00'],['streak','Streak reminder','Keep your streak going','20:00'],['roadmap','Roadmap milestone','Work on your next milestone','18:00'],['study','Study time','Time to study','17:00'],['workout','Workout / run','Time to move','06:00'],['water','Drink water','Drink some water','12:00'],['weight','Log weight and health','Update your health log','08:00'],['sleep','Sleep time','Time to sleep','22:30']].forEach(function(x){
+    var old=list().filter(function(a){return a.dz===x[0];})[0],r=row(x[1]),t=el('input','','',r);t.type='time';t.value=old?old.time:x[3];
+    var c=sw(r,!!old,put);t.onchange=function(){if(c.checked)put(true);};
+    function put(on){var a=list().filter(function(q){return q.dz!==x[0];});if(on&&t.value)a.push({dz:x[0],text:x[2],time:t.value,fired:''});localStorage.setItem('mylife_rem',JSON.stringify(a));}
+  });
+  var names={ring:'Sound + Vibrate',vibrate:'Vibrate only',silent:'Silent'},md=m.add('Alarm mode: '+names[g('dinzo_mode')||'ring'],function(){var k=['ring','vibrate','silent'],n=k[(k.indexOf(g('dinzo_mode')||'ring')+1)%3];localStorage.setItem('dinzo_mode',n);md.textContent='Alarm mode: '+names[n];});
+  if(window.dinzoTones)m.add('Alarm tones',function(){m.w.remove();window.dinzoTones();});
+}
 function dzProf(){
   dzAccount();close();[].forEach.call(document.querySelectorAll('.daily,.dzprof,.dzset,.dzinfo'),function(x){x.remove();});
   var o=dzIn('daily dzprof','',document.body),p=dzP(),n=dzIn('np','',o);o.style.overflow='auto';
-  var top=dzIn('top','<span>◈ DINZO</span>',n);el('button','','🔔',top).onclick=notif;
-  var ed=el('button','display:block;margin:10px 0 0 auto','✎ Edit Profile',n);ed.onclick=dzInfo;
-  var av=el('label','','',n);av.className='av';var ring=el('span','','',av);
+  var top=dzIn('ntop','<span style="display:flex;align-items:center;gap:10px;text-align:left"><span>DINZO<small style="display:block;font-size:11px;font-weight:400;color:#b9a6e8">Plan • Track • Improve</small></span></span>',n);
+  var lg=[].filter.call(document.querySelectorAll('img'),function(i){var b=i.nextElementSibling;return b&&b.querySelector('small')&&/DINZO/.test(b.textContent);})[0]||document.querySelector('img[alt="DINZO"]');
+  if(lg){var li=document.createElement('img');li.style.cssText='width:46px;height:46px;border-radius:13px;box-shadow:0 0 16px #8b3cff';li.src=lg.src;li.alt='';top.firstChild.prepend(li);}el('button','','🔔',top).onclick=dzNotify;
+  var h=dzIn('nhero','',n);var ed=el('button','','✎ Edit Profile',h);ed.className='ned';ed.onclick=dzInfo;
+  var av=el('label','','',h);av.className='pa';var ring=el('span','','',av);
   if(g('dinzo_photo'))el('img','','',ring).src=g('dinzo_photo');else ring.textContent=(g('dinzo_owner')||'D').charAt(0).toUpperCase();
   el('i','','📷',av);var f=el('input','display:none','',av);f.type='file';f.accept='image/*';f.onchange=function(){if(f.files[0])dzCrop(f.files[0]);f.value='';};
   el('h2','',g('dinzo_owner')||'Add your name',n);
   function chips(list){var r=el('div','','',n);list.forEach(function(c){if(c[1]){var s=el('span','',c[0]+' '+c[1],r);s.className='chip';}});}
   chips([['🎓',p.college],['🧪',p.course]]);chips([['👤',p.job],['📍',[p.city,p.country].filter(Boolean).join(', ')]]);chips([['〰️',p.bio]]);
-  function card(icon,title,sub,fn){var c=dzIn('card','',n);el('u','',icon,c);var d=el('div','','',c);el('b','',title,d);el('small','',sub,d);if(fn)c.onclick=fn;return c;}
-  function press(name){dzSet();[].forEach.call(document.querySelectorAll('.dzset button'),function(b){if(b.textContent===name)b.click();});}
-  function notif(){press('Notification Settings');}
-  card('👤','Personal Information','Name, contact details & more  ›',dzInfo);
-  card('🔒','Account Security','Password, email verification & backup  ›',dzSecurity);
-  var nc=card('🔔','Notification Settings','Alerts, updates & reminders',notif),off=g('dinzo_remoff')==='1';
-  el('button',off?'':'background:#8b3dff',off?'OFF':'ON',nc).onclick=function(e){e.stopPropagation();localStorage.setItem('dinzo_remoff',off?'0':'1');dzProf();};
-  var ac=card('🎨','Appearance & Theme','Customize your app'),sel=el('select','','',ac);
-  [['dark','🌙 Purple'],['light','☀️ Light'],['ocean','🌊 Ocean'],['rose','🌸 Rose']].forEach(function(x){el('option','',x[1],sel).value=x[0];});
-  sel.value=g('dinzo_theme')||'dark';sel.onchange=function(){dzTheme(sel.value);};
-  card('🌐','Language',(g('dinzo_lang')==='hi'?'हिंदी':'English')+'  ›',function(){press('Language');});
-  card('❓','Help & Support','Help with the app  ›',dzHelp);
-  card('🚪','Log Out','Sign out of this phone  ›',dzOut);
+  function card(path,title,sub,fn){var c=dzIn('row','',n);var i=dzIn('ico','<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a45cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>',c);var d=dzIn('txt','',c);el('b','',title,d);el('small','',sub,d);if(fn){c.onclick=fn;}return c;}
+  function arrow(c){el('span','','›',c).className='arr';}
+  arrow(card('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>','Personal Information','Name, contact details & more',dzInfo));
+  arrow(card('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12h6v4H9zM10 12v-2a2 2 0 014 0v2"/>','Account Security','Password & email verification',dzSecurity));
+  var nc=card('<path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/>','Notification Settings','Alerts, updates & reminders',dzNotify);
+  var c=el('input','','',nc);c.type='checkbox';c.className='sw';c.checked=g('dinzo_remoff')!=='1';c.onclick=function(e){e.stopPropagation();localStorage.setItem('dinzo_remoff',c.checked?'0':'1');};
+  var ac=card('<path d="M12 3a9 9 0 100 18c2 0 1-3 3-3h3a3 3 0 003-3c0-7-4-12-9-12z"/><circle cx="8" cy="10" r="1"/><circle cx="13" cy="7" r="1"/>','Appearance & Theme','Customize your app'),sel=el('select','','',ac);
+  [['dark','🌙 Purple'],['light','☀️ Light']].forEach(function(x){el('option','',x[1],sel).value=x[0];});
+  sel.value=g('dinzo_theme')==='light'?'light':'dark';sel.onchange=function(){dzTheme(sel.value);};
+  arrow(card('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>','Language',g('dinzo_lang')==='hi'?'हिंदी':'English',function(){
+    var m=dzSheet('Language');[['en','English'],['hi','हिंदी']].forEach(function(x){m.add(((g('dinzo_lang')||'en')===x[0]?'✅ ':'')+x[1],function(){localStorage.setItem('dinzo_lang',x[0]);var q=dzP();q.langs=x[1];localStorage.setItem('dinzo_profile',JSON.stringify(q));location.reload();});});}));
   dzIn('foot','DREAM • LEARN • ACHIEVE',n);
 }
 window.dzProfile=dzProf;
@@ -2509,6 +2527,7 @@ function dzSecurity(){var m=dzSheet('Account Security');
   m.add('Copy backup',function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k!=='dinzo_user'&&k.indexOf('|')<0&&!/key|gemini/i.test(k))o[k]=localStorage.getItem(k);}var t=el('textarea','position:fixed;opacity:0','',document.body);t.value=JSON.stringify(o);t.select();document.execCommand('copy');t.remove();alert('Backup copied. It contains your personal data, so keep it private.');});
   m.add('Restore backup',async function(){var t=await window.dzPrompt('Paste your backup text');if(!t)return;try{var o=JSON.parse(t);Object.keys(o).forEach(function(k){if(k!=='dinzo_user')localStorage.setItem(k,o[k]);});location.reload();}catch(e){alert('This backup text is not valid.');}});
   m.add('Privacy Policy',function(){m.w.remove();doc('Privacy Policy');});m.add('Terms & Conditions',function(){m.w.remove();doc('Terms & Conditions');});
+  m.add('Help & Support',function(){m.w.remove();dzHelp();});m.add('Log Out',function(){m.w.remove();dzOut();});
   m.add('Delete Account',async function(){m.w.remove();if(!(await window.dzConfirm('Delete your account? This cannot be undone.')))return;dzPass('Confirm account deletion',function(t){dzFire('delete',{idToken:t}).then(function(){Object.keys(localStorage).forEach(function(k){if(k.indexOf('|')<0)localStorage.removeItem(k);else if(k.split('|')[1]===g('dinzo_user'))localStorage.removeItem(k);});alert('Your account has been deleted.');location.reload();}).catch(dzErr);});}).className='out';
 }
 function dzSet(){
