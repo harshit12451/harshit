@@ -1120,26 +1120,41 @@ function buildRun(p){
     stats(p,[['🔁 Total Runs',all.length],['📏 Distance',dist(m)+' '+un()],['⏱ Time',hms(s)],['👟 Avg Pace',pc(m,s)+' /'+un()],['⚡ Avg Speed',spd(m,s)+' '+un()+'/h'],['🔥 Calories',sum(all,'cal')+' kcal'],['🏅 Longest',dist(Math.max.apply(null,all.map(function(r){return r.dist;}).concat(0)))+' '+un()],['📅 This Week',done.toFixed(2)+' '+un()]]);
     B(rec?'▶ Return to Run':'▶ START RUN',p,rec?openLive:countdown,'rstart');
     if(!rec){var sv=load(LIVE,null);if(sv&&sv.pts&&(sv.dist>=50)){var u=$('rcard',p);$('rt',u,'Unsaved run: '+dist(sv.dist)+' '+un());B('Open',u,function(){rec=sv;rec.st='pause';rec.anchor=true;openLive();});B('Discard',u,async function(){if(await window.dzConfirm('Discard this run?')){localStorage.removeItem(LIVE);draw();}});}}
-    var mc=$('rcard',p),last=all[all.length-1];$('rt',mc,'Recent Run');
+    var mc=$('rcard',p),last=newest(all)[0];$('rt',mc,'Recent Run');
     if(last){$('rsub',mc,new Date(last.t0).toLocaleDateString('en-IN')+' · '+dist(last.dist)+' '+un()+' · '+hms(last.sec));if(last.pts&&last.pts.length)makeMap(mc,170).draw(last.pts,false);B('View Details →',mc,function(){detail(last);},'rb wide');}
     else $('rempty',mc,'No runs yet. Your latest route will appear here.');
     var hc=$('rcard',p);$('rt',hc,'Running History');var f=$('rchips',hc);
-    [['day','Today'],['week','This Week'],['month','This Month'],['all','All Time']].forEach(function(x){B(x[1],f,function(){filter=x[0];draw();},filter===x[0]?'rb on':'rb');});
-    var today=ds(new Date()),list=all.filter(function(r){return filter==='all'||(filter==='day'?r.d===today:filter==='week'?r.d>=monday():r.d.slice(0,7)===today.slice(0,7));}).reverse();
-    if(!list.length)$('rempty',hc,'🏃 No runs here yet. Tap Start Run.');
-    function item(r){var i=$('ritem',hc);$('rt',i,r.name||runTitle(r.t0));$('rsub',i,fmt(r.d)+' · '+dist(r.dist)+' '+un()+' · '+hms(r.sec)+' · '+pc(r.dist,r.sec)+' /'+un()+' · '+(r.cal||cal(r.dist))+' kcal');var a=$('rchips',i);B('View',a,function(){detail(r);});B('Share',a,function(){window.dzShare(r);});B('Delete',a,async function(){if(await window.dzConfirm('Delete this run?')){save('mylife_runs2',runs().filter(function(q){return q.id!==r.id;}));draw();}});}
-    list.slice(0,5).forEach(item);if(list.length>5){var more=B('Show all ('+list.length+')',hc,function(){more.remove();list.slice(5).forEach(item);});}
-    if(window.dzFeed)B('👥 Community runs',hc,window.dzFeed);
-    prefs(p);
-    var TIPS=[['Beginner','Start with run-walk: 1 minute jog, 2 minutes walk. Increase slowly.'],['Running Form','Look ahead, relax your shoulders and land under your body.'],['Warm-up','5 minutes brisk walk, then leg swings and high knees.'],['Cool-down','Walk 5 minutes, then stretch calves, thighs and hips.'],['Breathing','Breathe through nose and mouth. You should be able to talk at an easy pace.'],['Recovery','Sleep well, drink water and keep at least one rest day a week.']];
-    var tc=$('rcard',p);$('rt',tc,'💡 '+TIPS[tip][0]);$('rsub',tc,TIPS[tip][1]);B('View More',tc,function(){tip=(tip+1)%TIPS.length;draw();});
+    FIL.forEach(function(x){B(x[1],f,function(){history(x[0]);});});
   }
   var open=false;
-  function prefs(par){
+  var FIL=[['day','Today'],['week','This Week'],['month','This Month'],['all','All Time']];
+  function newest(a){return a.slice().sort(function(x,y){return y.t0-x.t0;});}
+  function history(k){
+    filter=k;
+    var o=over('Running History',draw),body=$('',o);
+    function paint(){
+      body.textContent='';
+      var f=$('rchips',body);FIL.forEach(function(x){B(x[1],f,function(){filter=x[0];paint();},filter===x[0]?'rb on':'rb');});
+      var t=ds(new Date()),list=newest(runs()).filter(function(r){return filter==='all'||(filter==='day'?r.d===t:filter==='week'?r.d>=monday():r.d.slice(0,7)===t.slice(0,7));});
+      function sum(k){return list.reduce(function(n,r){return n+(k==='cal'?(r.cal||cal(r.dist)):(r[k]||0));},0);}
+      stats(body,[['Total Distance',dist(sum('dist'))+' '+un()],['Total Runs',list.length],['Total Duration',hms(sum('sec'))],['Total Calories',sum('cal')+' kcal']]);
+      if(!list.length)$('rempty',body,'🏃 No runs in this period. Go back and tap Start Run.');
+      list.forEach(function(r){
+        var i=$('rcard',body);$('rt',i,r.name||runTitle(r.t0));
+        $('rsub',i,fmt(r.d)+' · '+dist(r.dist)+' '+un()+' · '+hms(r.sec));
+        $('rsub',i,pc(r.dist,r.sec)+' /'+un()+' · '+(r.cal||cal(r.dist))+' kcal');
+        B('View Details',i,function(){detail(r,false,paint);},'rb wide');
+      });
+      if(window.dzFeed)B('👥 Community runs',body,window.dzFeed,'rb wide');
+      prefs(body,paint);
+    }
+    paint();
+  }
+  function prefs(par,again){
     var d=$('rcard rprefs',par,undefined,'details'),s=set();d.open=open;d.ontoggle=function(){open=d.open;};$('rt',d,'Running Preferences','summary');
-    function row(label,key,a,b){B(label+': '+(s[key]?a:b),d,function(){s[key]=!s[key];save('dinzo_runset',s);draw();},'rb wide');}
+    function row(label,key,a,b){B(label+': '+(s[key]?a:b),d,function(){s[key]=!s[key];save('dinzo_runset',s);(again||draw)();},'rb wide');}
     row('Distance Unit','mi','Miles','KM');row('Voice Feedback','voice','ON','OFF');row('Auto Pause','auto','ON','OFF');row('Keep Screen Awake','awake','ON','OFF');
-    B('Weight for calories: '+kg()+' kg',d,async function(){var v=parseFloat(await window.dzPrompt('Your weight (kg)',String(kg())));if(v>20&&v<250){save('mylife_weight',v);draw();}},'rb wide');
+    B('Weight for calories: '+kg()+' kg',d,async function(){var v=parseFloat(await window.dzPrompt('Your weight (kg)',String(kg())));if(v>20&&v<250){save('mylife_weight',v);(again||draw)();}},'rb wide');
     var g=$('rsub',d,'GPS: not checked');
     B('Check GPS accuracy',d,function(){g.textContent='Checking…';locate(function(q){g.textContent='GPS accuracy ±'+Math.round(q.coords.accuracy)+' m';},function(t){g.textContent=t;});},'rb wide');
     if(!window.speechSynthesis)$('rsub',d,'Voice feedback is not supported on this device.');
@@ -1214,15 +1229,17 @@ function buildRun(p){
     var r={id:rec.t0,d:ds(new Date(rec.t0)),t0:rec.t0,dist:Math.round(rec.dist),sec:Math.round(rec.el),cal:cal(rec.dist),pts:simplify(rec.pts),splits:rec.splits,place:rec.startPlace,end:rec.place||'',user:localStorage.getItem('dinzo_user')||'',endT:Date.now(),status:'completed'};r.pace=r.dist>=20?Math.round(r.sec/(r.dist/1000)):0;r.speed=r.sec?+(r.dist/r.sec*3.6).toFixed(2):0;
     say('Run finished');detail(r,true);
   }
-  function detail(r,fresh){
-    var o=over(fresh?'Running Summary':r.name||runTitle(r.t0),fresh?null:draw);
+  function detail(r,fresh,back){
+    var o=over(fresh?'Running Summary':r.name||runTitle(r.t0),fresh?null:back||draw);
     $('rsub',o,new Date(r.t0).toLocaleString('en-IN'));
-    stats(o,[['Distance',dist(r.dist)+' '+un()],['Duration',hms(r.sec)],['Average Pace',pc(r.dist,r.sec)+' /'+un()],['Average Speed',spd(r.dist,r.sec)+' '+un()+'/h'],['Calories',(r.cal||cal(r.dist))+' kcal']]);
+    stats(o,[['Distance',dist(r.dist)+' '+un()],['Duration',hms(r.sec)],['Average Pace',pc(r.dist,r.sec)+' /'+un()],['Average Speed',spd(r.dist,r.sec)+' '+un()+'/h'],['Calories',(r.cal||cal(r.dist))+' kcal'],['Start Time',clock(r.t0)],['End Time',r.endT?clock(r.endT):'--']]);
+    function clock(t){return new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});}
     var c=$('rcard',o),pt=r.pts||[];
     $('rsub',c,'Start: '+(r.place||(pt[0]?pt[0][0].toFixed(5)+', '+pt[0][1].toFixed(5):'--')));
     $('rsub',c,'Finish: '+(r.end||(pt.length?pt[pt.length-1][0].toFixed(5)+', '+pt[pt.length-1][1].toFixed(5):'--')));
     if(pt.length){var m=makeMap(o,260);m.draw(pt,false);}else $('rempty',o,'No GPS route was recorded.');
-    (r.splits||[]).forEach(function(s,i){$('rsub',o,'Split '+(i+1)+': '+hms(s));});
+    if(r.splits&&r.splits.length){var pg=$('rcard',o),mx=Math.max.apply(null,r.splits)||1;$('rt',pg,'Pace per '+un()+' (shorter bar is faster)');
+      r.splits.forEach(function(t,i){$('rsub',pg,un()+' '+(i+1)+': '+hms(t));$('',pg).style.cssText='height:8px;border-radius:8px;background:#a63bff;width:'+Math.round(t*100/mx)+'%';});}
     if(fresh){
       function done(){rec=null;localStorage.removeItem(LIVE);o.remove();draw();}
       if(r.dist<50)$('rempty',o,'Under 50 m, so this run cannot be saved.');
@@ -1231,7 +1248,8 @@ function buildRun(p){
       B('Discard Run',o,async function(){if(await window.dzConfirm('Discard this run?'))done();},'rb wide');
       B('Return to Dashboard (keep unsaved)',o,function(){rec=null;o.remove();draw();},'rb wide');
       if(0)B('',o,async function(){if(r.dist<50||await window.dzConfirm('Leave without saving this run?'))done();},'rb wide');
-    }else B('Share Run',o,function(){window.dzShare(r);},'rb wide');
+    }else{B('Share Run',o,function(){window.dzShare(r);},'rb wide');
+      B('Delete Run',o,async function(){if(await window.dzConfirm('Delete this run?')){save('mylife_runs2',runs().filter(function(q){return q.id!==r.id;}));o.remove();(back||draw)();}},'rb wide red');}
   }
   setInterval(function(){
     if(!rec||rec.st!=='run')return;
